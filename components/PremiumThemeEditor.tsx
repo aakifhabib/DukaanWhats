@@ -623,7 +623,9 @@ export function PremiumThemeEditor({ profile, onSave }: { profile: any; onSave: 
   const searchTerm = fieldSearch.trim().toLowerCase()
   const visibleFields = section.fields.filter((field: Field) => !searchTerm || `${field.label} ${field.hint || ''}`.toLowerCase().includes(searchTerm))
   const split = rootSize.w >= 900
-  const storeHost = `dukaanwhats.pk/s/${liveProfile.store_slug || liveProfile.business_name?.toLowerCase().replace(/\s/g, '') || 'store'}`
+  const [siteHost, setSiteHost] = useState<string>('dukaanwhats.pk')
+  useEffect(() => { if (typeof window !== 'undefined') setSiteHost(window.location.host) }, [])
+  const storeHost = `${siteHost}/s/${liveProfile.store_slug || liveProfile.business_name?.toLowerCase().replace(/\s/g, '') || 'store'}`
 
   useEffect(() => {
     if (!expanded) return

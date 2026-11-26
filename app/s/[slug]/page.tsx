@@ -1,8 +1,11 @@
 import type { Metadata } from 'next'
 import { createClient } from '@supabase/supabase-js'
 import StorePageClient from './StorePageClient'
+import { getSiteOrigin } from '@/lib/siteUrl'
 
-const SITE_URL = 'https://dukaanwhats.pk'
+// Use request-time host detection so the canonical domain matches the request
+// (e.g. dukaanwhats.pk or dukaanwhats.wuaze.com) instead of a single hardcoded value.
+export const dynamic = 'force-dynamic'
 
 async function getPublicStore(slug: string) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -19,10 +22,11 @@ async function getPublicStore(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const store = await getPublicStore(slug)
+  const siteUrl = await getSiteOrigin()
   if (!store) return { title: 'Store not found', robots: { index: false, follow: false } }
   const title = store.seo_title?.trim() || `${store.business_name || 'Online Store'} | DukaanWhats`
   const description = store.seo_description?.trim() || `Browse products from ${store.business_name || 'this store'} and order directly on WhatsApp.`
-  const canonical = `${SITE_URL}/s/${encodeURIComponent(slug)}`
+  const canonical = `${siteUrl}/s/${encodeURIComponent(slug)}`
   return {
     title,
     description,
