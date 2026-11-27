@@ -6,11 +6,9 @@ import { TiltSurface } from '@/components/TiltSurface'
 
 export default function LandingPage() {
   const [loggedIn, setLoggedIn] = useState(false);
-  const [siteHost, setSiteHost] = useState('dukaanwhats.pk');
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setLoggedIn(!!data.session))
-    if (typeof window !== 'undefined') setSiteHost(window.location.host);
   }, []);
 
   const handleCreate = () => {
@@ -41,7 +39,7 @@ export default function LandingPage() {
         <div className="mx-auto flex h-[64px] max-w-[1280px] items-center justify-between px-6 md:px-8">
           <Link href="/" className="flex items-center gap-3">
             <div className="grid h-8 w-8 place-items-center rounded-[10px] bg-black text-[14px] font-bold tracking-tight text-white">D</div>
-            <span className="text-[16px] font-semibold tracking-[-0.02em]">DukaanWhats</span>
+            <span className="text-[16px] font-semibold tracking-[-0.02em]">DukaanWhats.pk</span>
             <span className="hidden md:inline-flex ml-3 rounded-[8px] bg-[#E8FF86] px-2 py-[2px] text-[11px] font-medium tracking-wide">LIVE</span>
           </Link>
           <nav aria-label="Main navigation" className="flex items-center gap-2 md:gap-3">
@@ -105,7 +103,7 @@ export default function LandingPage() {
               <div className="rounded-[20px] border border-black/10 bg-[#F8F7F5] p-2">
                 <div className="flex items-center gap-1.5 px-3 py-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-red-400" /><span className="h-2.5 w-2.5 rounded-full bg-yellow-400" /><span className="h-2.5 w-2.5 rounded-full bg-green-400" />
-                  <span className="ml-3 text-[11px] font-mono text-zinc-500">{siteHost}/s/premiumstore</span>
+                  <span className="ml-3 text-[11px] font-mono text-zinc-500">dukaanwhats.pk/s/premiumstore</span>
                   <span className="ml-auto rounded-[8px] bg-black px-2 py-1 text-[10px] font-medium text-white">LIVE</span>
                 </div>
                 <div className="mt-1 rounded-[16px] bg-white p-4">

@@ -7,15 +7,15 @@ import { PageTransition } from '@/components/PageTransition';
 
 export const metadata = {
   title: {
-    default: 'DukaanWhats — Your WhatsApp store, made simple',
-    template: '%s | DukaanWhats',
+    default: 'DukaanWhats.pk — Your WhatsApp store, made simple',
+    template: '%s | DukaanWhats.pk',
   },
   description: 'Create a beautiful online store in minutes. Share your products and receive orders directly on WhatsApp — built for Pakistani sellers.',
-  applicationName: 'DukaanWhats',
+  applicationName: 'DukaanWhats.pk',
   openGraph: {
-    title: 'DukaanWhats — Your WhatsApp store, made simple',
+    title: 'DukaanWhats.pk — Your WhatsApp store, made simple',
     description: 'Create a beautiful online store and take orders directly on WhatsApp.',
-    siteName: 'DukaanWhats',
+    siteName: 'DukaanWhats.pk',
     type: 'website',
   },
 };

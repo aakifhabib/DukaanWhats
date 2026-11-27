@@ -603,7 +603,6 @@ export default function Dashboard() {
   const [seoTitle, setSeoTitle] = useState('')
   const [seoDescription, setSeoDescription] = useState('')
   const [slug, setSlug] = useState('')
-  const [siteHost, setSiteHost] = useState('dukaanwhats.pk')
   const [theme, setTheme] = useState('clothing-noor')
   const [saved, setSaved] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -667,9 +666,6 @@ export default function Dashboard() {
   }
 
   const GLASS_TILTS = [-10, 8, -8, 9, -7, 10, -12, 11]
-
-  /* ---------------- HOST DETECTION ---------------- */
-  useEffect(() => { if (typeof window !== 'undefined') setSiteHost(window.location.host) }, [])
 
   /* ---------------- INIT ---------------- */
   useEffect(() => {
@@ -1231,7 +1227,7 @@ Upgrade to unlock all 8 Advanced themes.`)
           </div>
           <div key={`frame-${currentTheme.id}`} className="dw-swap">
             <div className="dw-spin">
-              <BrowserFrame tone="dark" url={`${siteHost}/s/${slug || 'your-slug'}`} theme={currentTheme} tall={premiumThemes.some(p => p.id === currentTheme.id)} />
+              <BrowserFrame tone="dark" url={`dukaanwhats.pk/s/${slug || 'your-slug'}`} theme={currentTheme} tall={premiumThemes.some(p => p.id === currentTheme.id)} />
             </div>
           </div>
         </div>
@@ -1509,7 +1505,7 @@ Upgrade to unlock all 8 Advanced themes.`)
           </Field>
           <Field label="Store URL" hint="3–40 lowercase letters or numbers, separated by single hyphens.">
             <div className="flex items-center rounded-xl border border-zinc-200/80 overflow-hidden bg-white transition-[border-color,box-shadow] focus-within:border-zinc-900 focus-within:ring-4 focus-within:ring-[#E8FF86]/70">
-              <span className="pl-3.5 pr-3 mr-2.5 self-stretch flex items-center text-[12.5px] text-zinc-400 font-mono shrink-0 bg-zinc-50 border-r border-zinc-200/80">{siteHost}/s/</span>
+              <span className="pl-3.5 pr-3 mr-2.5 self-stretch flex items-center text-[12.5px] text-zinc-400 font-mono shrink-0 bg-zinc-50 border-r border-zinc-200/80">dukaanwhats.pk/s/</span>
               <input value={slug} onChange={e => { setSlug(e.target.value.toLowerCase()); setSaved(false) }} maxLength={40} autoComplete="off" spellCheck={false} className="flex-1 min-w-0 h-11 pr-3.5 bg-transparent text-[13.5px] font-mono outline-none border-none" />
             </div>
           </Field>
@@ -1563,7 +1559,7 @@ Upgrade to unlock all 8 Advanced themes.`)
           </div>
           <div className={UI.card}>
             <div className="text-[12px] font-medium text-zinc-500 mb-3">Store preview</div>
-            <BrowserFrame url={`${siteHost}/s/${slug || 'your-slug'}`} theme={currentTheme} tall={premiumThemes.some(p => p.id === currentTheme.id)} />
+            <BrowserFrame url={`dukaanwhats.pk/s/${slug || 'your-slug'}`} theme={currentTheme} tall={premiumThemes.some(p => p.id === currentTheme.id)} />
           </div>
         </div>
       </div>
