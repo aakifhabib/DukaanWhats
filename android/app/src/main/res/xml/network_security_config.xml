@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- HTTPS-only in production. For local development you can run
+     `adb reverse tcp:3000 tcp:3000` and hit http://localhost:3000 over USB,
+     or temporarily set CAP_DEBUG=1 which the build.gradle can react to. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

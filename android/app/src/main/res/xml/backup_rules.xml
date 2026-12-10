@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backup rules for Android Auto Backup (Android 11 and below).
+     Exclude cache, auth tokens, and temporary webview state. -->
+<full-backup-content>
+    <exclude domain="cache" path="." />
+    <exclude domain="no_backup" path="." />
+    <exclude domain="database" path="webview.db" />
+    <exclude domain="database" path="webviewCache.db" />
+</full-backup-content>

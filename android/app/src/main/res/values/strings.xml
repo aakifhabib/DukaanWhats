@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DukaanWhats</string>
+    <string name="title_activity_main">DukaanWhats</string>
+    <string name="package_name">pk.dukaanwhats.app</string>
+    <string name="custom_url_scheme">pk.dukaanwhats.app</string>
+</resources>
