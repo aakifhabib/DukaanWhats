@@ -13,8 +13,12 @@ type StoreOrder = {
 const statuses: OrderStatus[] = ['new', 'confirmed', 'completed', 'cancelled']
 const formatDate = (value: string) => new Date(value).toLocaleString('en-PK', { dateStyle: 'medium', timeStyle: 'short' })
 const whatsappLinkNumber = (value: string) => {
-  const digits = value.replace(/\D/g, '')
-  return digits.startsWith('00') ? digits.slice(2) : digits.startsWith('0') ? `92${digits.slice(1)}` : digits
+  const digits = String(value || '').replace(/\D/g, '')
+  if (!digits) return ''
+  if (digits.startsWith('00')) return digits.slice(2)
+  if (digits.startsWith('0') && digits.length >= 10 && digits.length <= 11) return `92${digits.slice(1)}`
+  if (digits.length === 10 && digits.startsWith('3')) return `92${digits}`
+  return digits
 }
 
 export function OrdersDashboard({ userId, isAdvanced }: { userId: string; isAdvanced: boolean }) {

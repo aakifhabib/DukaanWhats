@@ -1,11 +1,11 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
-import { createClient } from '@supabase/supabase-js'
 import { PremiumThemeRenderer } from '@/components/PremiumThemeRenderer'
 import { STORE_THEMES, getTheme } from '@/lib/storeThemes'
 import Link from 'next/link'
 import { StoreLocaleProvider, StoreLanguageToggle, useStoreLocale } from '@/lib/storeLocale'
 import { OrderCheckoutModal } from '@/components/OrderCheckoutModal'
+import { publicSupabase, normalizeWhatsappNumber } from '@/lib/publicSupabase'
 
 export type Product = {
   id: string
@@ -26,14 +26,14 @@ export type Product = {
 }
 
 const money = (value: number) => `Rs. ${new Intl.NumberFormat('en-PK').format(Number(value) || 0)}`
+const primaryImage = (p: Partial<Product>): string => {
+  if (p.image_url) return p.image_url
+  if (Array.isArray(p.image_urls) && p.image_urls.length && typeof p.image_urls[0] === 'string') return p.image_urls[0]
+  return ''
+}
 const PUBLIC_PROFILE_COLUMNS = 'id,business_name,store_slug,whatsapp_number,store_theme,current_plan,premium_custom'
 const STORE_SETTINGS_COLUMNS = 'store_language,delivery_enabled,delivery_fee,delivery_areas,pickup_enabled,cod_enabled,cod_details,seo_title,seo_description'
 const PUBLIC_PRODUCT_COLUMNS = 'id,user_id,name,price,stock,image_url,image_urls,created_at,description,category,sizes,colors,original_price'
-const publicSupabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!,
-  { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } },
-)
 
 export function BasicTheme({
   profile, products, cart, onAdd, onOpen, onRemove, setShowCart, showCart, selectedProduct, setSelectedProduct, onCheckout, track, previewMode = false,
@@ -71,8 +71,7 @@ export function BasicTheme({
     return rows
   }, [products, query, activeCategory, sort])
   const total = cart.reduce((sum, item) => sum + (Number(item.price) || 0), 0)
-  const whatsapp = String(profile?.whatsapp_number || '').replace(/\D/g, '')
-  const whatsappNumber = whatsapp.startsWith('00') ? whatsapp.slice(2) : whatsapp.startsWith('0') ? `92${whatsapp.slice(1)}` : whatsapp
+  const whatsappNumber = normalizeWhatsappNumber(profile?.whatsapp_number)
 
   useEffect(() => { setSelectedSize(''); setSelectedColor('') }, [selectedProduct?.id])
 
@@ -156,7 +155,7 @@ export function BasicTheme({
             {filtered.map((product, index) => <article key={product.id} className="group min-w-0">
               <button type="button" onClick={() => onOpen(product)} className="relative block w-full overflow-hidden rounded-2xl text-left" style={{ background: colors.card }} aria-label={`View ${product.name}`}>
                 <div className="aspect-[4/5] overflow-hidden">
-                  {product.image_url ? <img src={product.image_url} alt={product.name} loading={index < 4 ? 'eager' : 'lazy'} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" /> : <div className="grid h-full place-items-center text-sm opacity-40">{t('noImage')}</div>}
+                  {primaryImage(product) ? <img src={primaryImage(product)} alt={product.name} loading={index < 4 ? 'eager' : 'lazy'} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]" /> : <div className="grid h-full place-items-center text-sm opacity-40">{t('noImage')}</div>}
                 </div>
                 {product.original_price && product.original_price > product.price && <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold" style={{ background: colors.accent, color: colors.text }}>{t('sale')}</span>}
                 {product.stock === 0 && <span className="absolute inset-0 grid place-items-center bg-black/45 text-xs font-bold uppercase tracking-[0.2em] text-white">Sold out</span>}
@@ -179,7 +178,7 @@ export function BasicTheme({
       {selectedProduct && <div className="fixed inset-0 z-[85] grid place-items-center overflow-y-auto bg-black/55 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={`${selectedProduct.name} details`} onMouseDown={e => { if (e.target === e.currentTarget) setSelectedProduct(null) }}>
         <div className="relative my-auto grid w-full max-w-3xl overflow-hidden rounded-3xl shadow-2xl md:grid-cols-2" style={{ background: colors.bg, color: colors.text }}>
           <button type="button" onClick={() => setSelectedProduct(null)} className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/70 text-xl text-white" aria-label="Close product details">×</button>
-          <div className="aspect-[4/3] bg-black/5 md:aspect-auto md:min-h-[480px]">{selectedProduct.image_url && <img src={selectedProduct.image_url} alt={selectedProduct.name} className="h-full w-full object-cover" />}</div>
+          <div className="aspect-[4/3] bg-black/5 md:aspect-auto md:min-h-[480px]">{primaryImage(selectedProduct) && <img src={primaryImage(selectedProduct)} alt={selectedProduct.name} className="h-full w-full object-cover" />}</div>
           <div className="flex flex-col p-6 sm:p-8">
             <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-55">{selectedProduct.category || t('collection')}</div>
             <h2 className="mt-3 text-3xl font-black leading-tight tracking-[-0.06em]">{selectedProduct.name}</h2>
@@ -198,7 +197,7 @@ export function BasicTheme({
           <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: colors.border }}><div><div className="text-xs font-bold uppercase tracking-[0.18em] opacity-55">Your selection</div><h2 className="mt-1 text-xl font-black">{t('shoppingBag')} <span className="text-sm opacity-50">({cart.length})</span></h2></div><button type="button" onClick={() => setShowCart(false)} className="grid h-10 w-10 place-items-center rounded-full border text-xl" style={{ borderColor: colors.border }} aria-label="Close bag">×</button></div>
           {cart.length ? <>
             <div className="flex-1 overflow-y-auto px-5 py-3">{cart.map((item, index) => <div key={`${item.id}-${index}`} className="flex gap-3 border-b py-4" style={{ borderColor: colors.border }}>
-              {item.image_url ? <img src={item.image_url} alt="" className="h-20 w-16 rounded-xl object-cover" /> : <div className="h-20 w-16 rounded-xl" style={{ background: colors.card }} />}
+              {primaryImage(item) ? <img src={primaryImage(item)} alt="" className="h-20 w-16 rounded-xl object-cover" /> : <div className="h-20 w-16 rounded-xl" style={{ background: colors.card }} />}
               <div className="min-w-0 flex-1"><div className="truncate text-sm font-bold">{item.name}</div><div className="mt-1 text-xs opacity-60">{money(item.price)}</div>{(item.selectedSize || item.selectedColor) && <div className="mt-1 text-[11px] opacity-60">{[item.selectedSize && `Size ${item.selectedSize}`, item.selectedColor].filter(Boolean).join(' · ')}</div>}<button type="button" onClick={() => onRemove(index)} className="mt-3 text-[11px] font-semibold underline underline-offset-2 opacity-60">{t('remove')}</button></div><div className="pt-1 text-xs font-bold">{money(item.price)}</div>
             </div>)}</div>
             <div className="border-t px-5 py-5" style={{ borderColor: colors.border }}><div className="flex justify-between text-sm"><span className="opacity-60">{t('subtotal')}</span><strong>{money(total)}</strong></div><p className="mt-2 text-[11px] leading-5 opacity-55">{profile?.delivery_enabled && `${t('delivery')}: ${money(Number(profile.delivery_fee) || 0)}${Array.isArray(profile.delivery_areas) && profile.delivery_areas.length ? ` · ${profile.delivery_areas.join(', ')}` : ''}. `}{profile?.pickup_enabled && `${t('pickup')}. `}{t('deliveryConfirm')}</p><button type="button" onClick={placeOrder} disabled={!whatsappNumber} className="mt-4 h-12 w-full rounded-xl text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50" style={{ background: colors.text, color: colors.bg }}>{whatsappNumber ? `${t('continueWhatsApp')} ↗` : t('whatsappUnavailable')}</button></div>
@@ -226,11 +225,35 @@ export default function StorePageClient({ slug }: { slug: string }) {
       setLoading(true)
       setLoadError('')
       try {
-        const { data: prof, error: profErr } = await publicSupabase.from('profiles').select(PUBLIC_PROFILE_COLUMNS).eq('store_slug', slug).maybeSingle()
-        if (profErr) throw profErr
+        // Try a single query with ALL columns first. If settings columns don't exist
+        // (migration not yet applied), fall back to just the public columns and use
+        // sensible defaults for delivery/pickup/COD settings.
+        const allColumns = `${PUBLIC_PROFILE_COLUMNS},${STORE_SETTINGS_COLUMNS}`
+        let prof: any = null
+        let settingsFailed = false
+        const first = await publicSupabase.from('profiles').select(allColumns).eq('store_slug', slug).maybeSingle()
+        if (first.error) {
+          settingsFailed = true
+          const fallback = await publicSupabase.from('profiles').select(PUBLIC_PROFILE_COLUMNS).eq('store_slug', slug).maybeSingle()
+          if (fallback.error) throw fallback.error
+          prof = fallback.data
+        } else {
+          prof = first.data
+        }
         if (!prof) { if (active) setProfile(null); return }
-        const { data: settings, error: settingsError } = await publicSupabase.from('profiles').select(STORE_SETTINGS_COLUMNS).eq('id', prof.id).maybeSingle()
-        const storeProfile = { ...prof, ...(settings || {}), store_growth_ready: !settingsError && Boolean(settings) }
+        const storeProfile = {
+          delivery_enabled: false,
+          delivery_fee: 0,
+          delivery_areas: [] as string[],
+          pickup_enabled: true,
+          cod_enabled: true,
+          cod_details: 'Confirm payment details on WhatsApp.',
+          store_language: 'en' as 'en' | 'ur',
+          seo_title: null as string | null,
+          seo_description: null as string | null,
+          ...prof,
+          store_growth_ready: !settingsFailed,
+        }
         const { data: prods, error: productsError } = await publicSupabase.from('products').select(PUBLIC_PRODUCT_COLUMNS).eq('user_id', prof.id).order('created_at', { ascending: false })
         if (productsError) throw productsError
         if (!active) return

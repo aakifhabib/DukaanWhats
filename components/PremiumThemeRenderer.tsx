@@ -550,8 +550,14 @@ function useStore(props: any, themeId: string) {
   }
 
   const m = (n: number) => `${c.currency || 'Rs.'} ${fmt(n)}`
-  const rawDigits = String(profile?.whatsapp_number || '').replace(/\D/g, '')
-  const digits = rawDigits.startsWith('00') ? rawDigits.slice(2) : rawDigits.startsWith('0') ? `92${rawDigits.slice(1)}` : rawDigits
+  const digits = (() => {
+    const d = String(profile?.whatsapp_number || '').replace(/\D/g, '')
+    if (!d) return ''
+    if (d.startsWith('00')) return d.slice(2)
+    if (d.startsWith('0') && d.length >= 10 && d.length <= 11) return `92${d.slice(1)}`
+    if (d.length === 10 && d.startsWith('3')) return `92${d}`
+    return d
+  })()
   const storeUrl = typeof window !== 'undefined' ? (profile?.store_slug ? `${window.location.origin}/s/${profile.store_slug}` : window.location.href) : ''
   const scrollTo = (e: React.MouseEvent, id: string) => { (e.currentTarget as HTMLElement).ownerDocument.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   const heroImg = c.heroImage || products[0]?.images[0] || ''
@@ -956,7 +962,11 @@ function safeSocialHref(platform: string, value: unknown): string | null {
   let href = String(value || '').trim()
   if (!href) return null
   if (platform === 'instagram' && /^@[\w.]+$/.test(href)) href = `https://instagram.com/${href.slice(1)}`
-  if (platform === 'whatsapp' && /^[+\d\s().-]+$/.test(href)) href = `https://wa.me/${href.replace(/\D/g, '')}`
+  if (platform === 'whatsapp' && /^[+\d\s().-]+$/.test(href)) {
+    const d = href.replace(/\D/g, '')
+    const normalized = d.startsWith('00') ? d.slice(2) : d.startsWith('0') && d.length >= 10 && d.length <= 11 ? `92${d.slice(1)}` : d.length === 10 && d.startsWith('3') ? `92${d}` : d
+    href = `https://wa.me/${normalized}`
+  }
   try {
     const parsed = new URL(href)
     return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : null
