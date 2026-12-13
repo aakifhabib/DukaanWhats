@@ -99,7 +99,7 @@ export default function LandingPage() {
           <div className="relative">
             <div aria-hidden="true" className="dw-float pointer-events-none absolute -right-2 top-12 z-0 h-24 w-24 rounded-full bg-[#E8FF86]/35 blur-2xl md:-right-8 md:top-20 md:h-36 md:w-36" />
             <TiltSurface className="mx-auto w-full max-w-[440px] md:mr-0" maxTilt={5}>
-            <div className="relative rounded-[28px] border border-black/10 bg-white p-2.5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.3)]">
+            <div data-theme-exempt className="relative rounded-[28px] border border-black/10 bg-white p-2.5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.3)]">
               <div className="rounded-[20px] border border-black/10 bg-[#F8F7F5] p-2">
                 <div className="flex items-center gap-1.5 px-3 py-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-red-400" /><span className="h-2.5 w-2.5 rounded-full bg-yellow-400" /><span className="h-2.5 w-2.5 rounded-full bg-green-400" />

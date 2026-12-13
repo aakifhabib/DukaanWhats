@@ -155,6 +155,9 @@ html[data-theme='dark'] {
   --dw-muted: #a8b1c0;
   --dw-faint: #768092;
   --dw-accent: #E8FF86;
+  /* Re-skin CSS variables used by inline <style> blocks so those pages adapt too */
+  --page-bg: #0c0f15;
+  background-color: var(--dw-bg);
 }
 
 html[data-theme='dark'] body {
@@ -166,24 +169,57 @@ html[data-theme='dark'] body {
 html[data-theme='dark'] [data-app-page] {
   color: var(--dw-text) !important;
   background-color: var(--dw-bg) !important;
+  --tw-border-opacity: 1;
+  border-color: var(--dw-border);
+}
+/* Reset Tailwind's default ring/shadow colours so they don't glow light */
+html[data-theme='dark'] [data-app-page] [class*="ring-zinc-"],
+html[data-theme='dark'] [data-app-page] [class*="ring-black"],
+html[data-theme='dark'] [data-app-page] [class*="ring-white"] {
+  --tw-ring-color: var(--dw-border);
+}
+html[data-theme='dark'] [data-app-page] [class*="shadow-black"],
+html[data-theme='dark'] [data-app-page] [class*="shadow-zinc-"] {
+  --tw-shadow-color: rgba(0,0,0,0.55);
 }
 
-/* ---- Override inline landing-page backgrounds ---- */
-html[data-theme='dark'] [data-app-page][style*="background"] {
-  background-color: var(--dw-bg) !important;
-}
-html[data-theme='dark'] [data-app-page] header[style*="backdrop"] {
+/* ---- Sticky / translucent headers (landing, about, login top-bar, mobile) ---- */
+html[data-theme='dark'] [data-app-page] header[style*="backdrop"],
+html[data-theme='dark'] [data-app-page] header[class*="bg-white/"][class*="backdrop"],
+html[data-theme='dark'] [data-app-page] header[class*="backdrop-blur"][class*="bg-white"],
+html[data-theme='dark'] [data-app-page] .bg-white\/80.backdrop-blur {
   background: rgba(12,15,21,0.78) !important;
+  -webkit-backdrop-filter: saturate(140%) blur(16px);
+  backdrop-filter: saturate(140%) blur(16px);
   border-bottom-color: var(--dw-border) !important;
+  color: var(--dw-text) !important;
 }
+html[data-theme='dark'] [data-app-page] header[class*="bg-white/"] * { color: inherit; }
 html[data-theme='dark'] [data-app-page] header[style*="backdrop"] .logo-text { color: var(--dw-text); }
 html[data-theme='dark'] [data-app-page] header[style*="backdrop"] .logo-text span { color: var(--dw-muted); }
 
-/* ---- Backgrounds: map all light cards/surfaces to --dw-surface ---- */
-html[data-theme='dark'] [data-app-page] [class*="bg-white"]:not([data-theme-exempt] *):not([class*="bg-white/"]),
+/* Login/reset app-shell dot grid (defined via CSS class, not inline style) */
+html[data-theme='dark'] [data-app-page] .app-shell {
+  background-color: var(--dw-bg) !important;
+  background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0) !important;
+  --page-bg: #0c0f15;
+}
+
+/* ---- Backgrounds: map all light cards/surfaces to --dw-surface.
+   Note: bg-white/* (slash-opacity) utility classes are NOT mapped here because
+   they're used for icon chips, translucent overlays and selected nav slates
+   which we handle with targeted rules further down. Solid bg-white elements
+   ARE mapped. ---- */
+html[data-theme='dark'] [data-app-page] [class~="bg-white"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-zinc-50"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-zinc-100"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-zinc-200"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-stone-50"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-stone-100"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-gray-50"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-gray-100"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-neutral-50"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-neutral-100"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-[#F8F7F5]"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-[#FAFAF9]"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-[#F7F7F5]"]:not([data-theme-exempt] *),
@@ -196,10 +232,61 @@ html[data-theme='dark'] [data-app-page] [class*="bg-[#F0F0FF]"]:not([data-theme-
 html[data-theme='dark'] [data-app-page] [class*="bg-[#F2F0FF]"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-[#F4EFE9]"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-[#F8F0E3]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#f4f1fc]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#f6f7f5]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#FFF9E6]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#E6D7C3]"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-amber-50"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-emerald-50"]:not([data-theme-exempt] *),
-html[data-theme='dark'] [data-app-page] [class*="bg-red-50"]:not([data-theme-exempt] *) {
+html[data-theme='dark'] [data-app-page] [class*="bg-red-50"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-slate-50"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-slate-100"]:not([data-theme-exempt] *) {
   background-color: var(--dw-surface) !important;
+}
+
+/* Dashboard chrome: sidebar inner panels, payment modal rows, etc. that use
+   darker brown/neutral tones — leave them alone only if they're already near
+   our bg; otherwise tint them up to surface2 for consistency. */
+html[data-theme='dark'] [data-app-page] [class*="bg-[#0C0A07]"],
+html[data-theme='dark'] [data-app-page] [class*="bg-[#14110C]"],
+html[data-theme='dark'] [data-app-page] [class*="bg-[#141414]"],
+html[data-theme='dark'] [data-app-page] [class*="bg-[#18181B]"],
+html[data-theme='dark'] [data-app-page] [class*="bg-[#291B16]"] {
+  background-color: #10141c !important;
+}
+
+/* Translucent-white / glass surfaces (used for mobile chrome, chips, badges,
+   sticky desktop dashboard bars) */
+html[data-theme='dark'] [data-app-page] [class*="bg-white/50"],
+html[data-theme='dark'] [data-app-page] [class*="bg-white/60"],
+html[data-theme='dark'] [data-app-page] [class*="bg-white/70"],
+html[data-theme='dark'] [data-app-page] [class*="bg-white/80"],
+html[data-theme='dark'] [data-app-page] [class*="bg-white/85"],
+html[data-theme='dark'] [data-app-page] [class*="bg-white/90"],
+html[data-theme='dark'] [data-app-page] [class*="bg-white/95"],
+html[data-theme='dark'] [data-app-page] [class*="bg-[#FAFAF9]/80"],
+html[data-theme='dark'] [data-app-page] [class*="bg-[#F8F7F5]/80"],
+html[data-theme='dark'] [data-app-page] [class*="bg-[#F8F7F5]/90"] {
+  background-color: rgba(12,15,21,0.78) !important;
+  border-color: var(--dw-border) !important;
+  color: var(--dw-text) !important;
+  -webkit-backdrop-filter: saturate(140%) blur(16px);
+  backdrop-filter: saturate(140%) blur(16px);
+}
+/* Keep small icon/bullet chips at bg-white/10,/15,/20 darkish (they sit on
+   already-dark panels like the dashboard sidebar or pricing hero) */
+html[data-theme='dark'] [data-app-page] [class*="bg-white/10"],
+html[data-theme='dark'] [data-app-page] [class*="bg-white/15"],
+html[data-theme='dark'] [data-app-page] [class*="bg-white/20"],
+html[data-theme='dark'] [data-app-page] [class*="bg-white/30"] {
+  background-color: rgba(255,255,255,0.06) !important;
+  border-color: rgba(255,255,255,0.08) !important;
+  color: var(--dw-text) !important;
+}
+html[data-theme='dark'] [data-app-page] [class*="bg-black/10"],
+html[data-theme='dark'] [data-app-page] [class*="bg-black/5"],
+html[data-theme='dark'] [data-app-page] [class*="bg-black/[0.06]"] {
+  background-color: rgba(255,255,255,0.05) !important;
 }
 
 /* Hover states: "hover to black/white" buttons invert in dark */
@@ -231,19 +318,55 @@ html[data-theme='dark'] [data-app-page] [class*="bg-[#111]"]:not([data-theme-exe
 }
 
 /* ---- Borders ---- */
-html[data-theme='dark'] [data-app-page] [class*="border-zinc-"]:not([data-theme-exempt] *),
-html[data-theme='dark'] [data-app-page] [class*="border-black/"]:not([data-theme-exempt] *),
-html[data-theme='dark'] [data-app-page] [class*="border-black"]:not([class*="border-black/"]):not([data-theme-exempt] *) {
+/* Any element with a border class (border, border-b, border-t, rounded+border, etc.)
+   gets a subtle dark border, unless it's already a specific named border color we
+   handle separately below. */
+html[data-theme='dark'] [data-app-page] [class*="border"]:not([class*="border-lime"]):not([class*="border-accent"]):not([class*="border-[#E8FF86]"]):not([class*="border-[#D9FF3F]"]):not([class*="border-white/"]):not([class*="border-transparent"]):not([data-theme-exempt] *) {
   border-color: var(--dw-border) !important;
+}
+/* Coloured borders (emerald/red/amber used for form validation, chips) keep
+   their hue but slightly desaturated for dark */
+html[data-theme='dark'] [data-app-page] [class*="border-emerald"]:not([data-theme-exempt] *) { border-color: rgba(52,211,153,0.35) !important; }
+html[data-theme='dark'] [data-app-page] [class*="border-red"]:not([data-theme-exempt] *)     { border-color: rgba(248,113,113,0.4) !important; }
+/* White-opacity borders (on dark panels like sidebar, dark CTAs) */
+html[data-theme='dark'] [data-app-page] [class*="border-white/"]:not([data-theme-exempt] *) {
+  border-color: rgba(255,255,255,0.08) !important;
+}
+
+/* Dividers between list rows */
+html[data-theme='dark'] [data-app-page] [class*="divide-zinc"],
+html[data-theme='dark'] [data-app-page] [class*="divide-black"],
+html[data-theme='dark'] [data-app-page] [class*="divide-white/"]:not([data-theme-exempt] *) {
+  --tw-divide-opacity: 1;
+  border-color: var(--dw-border) !important;
+}
+html[data-theme='dark'] [data-app-page] [class*="divide-white/"]:not([data-theme-exempt] *) {
+  border-color: rgba(255,255,255,0.06) !important;
+}
+
+/* White button that sits on a solid black panel (e.g. landing CTA
+   "Create Store" button): make it accent-lime so it still pops. */
+html[data-theme='dark'] [data-app-page] [class*="bg-black"]:not([class*="bg-black/"]) [class~="bg-white"],
+html[data-theme='dark'] [data-app-page] [class*="bg-[#0A0A0A]"] [class~="bg-white"],
+html[data-theme='dark'] [data-app-page] [class*="bg-[#111]"] [class~="bg-white"] {
+  background-color: var(--dw-accent) !important;
+  color: #0c0f15 !important;
+  border-color: var(--dw-accent) !important;
+}
+html[data-theme='dark'] [data-app-page] [class*="bg-black"]:not([class*="bg-black/"]) [class~="bg-white"]:hover,
+html[data-theme='dark'] [data-app-page] [class*="bg-[#0A0A0A]"] [class~="bg-white"]:hover {
+  background-color: #d8f56a !important;
 }
 
 /* ---- Text colors ---- */
+html[data-theme='dark'] [data-app-page] [class~="text-zinc-950"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class~="text-zinc-900"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class~="text-zinc-800"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class~="text-zinc-700"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class~="text-zinc-600"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="text-[#0A0A0A]"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="text-[#111]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="text-[#11121a]"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class~="text-black"]:not([data-theme-exempt] *) {
   color: var(--dw-text) !important;
 }
@@ -286,13 +409,21 @@ html[data-theme='dark'] [data-app-page] [style*="radial-gradient(1200px"] {
     radial-gradient(800px 500px at 90% 10%, rgba(232,255,255,0.04), transparent 60%) !important;
 }
 
-/* ---- Header logo mark (black tile with white "D"): invert to dark tile with lime D ---- */
-html[data-theme='dark'] [data-app-page] header a .grid.h-8.w-8.place-items-center,
-html[data-theme='dark'] [data-app-page] header a .grid.h-9.w-9.place-items-center,
-html[data-theme='dark'] [data-app-page] .top-bar .grid.h-10.w-10.place-items-center {
+/* ---- Logo marks (black tile with a "D"): invert to dark tile with lime D.
+   Covers header links, footer D tile, sidebar logo, about/login headers. ---- */
+html[data-theme='dark'] [data-app-page] a .grid.place-items-center.rounded-\\[10px\\].bg-black:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] a .grid.place-items-center.rounded-lg.bg-black:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] a .grid.place-items-center.rounded-xl.bg-\\[\\#0A0A0A\\]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] .dw-logo,
+html[data-theme='dark'] [data-app-page] .top-bar .grid.h-10.w-10.place-items-center:not([data-theme-exempt] *) {
   background: var(--dw-surface2) !important;
   color: var(--dw-accent) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+/* Footer D tile (flex/grid item, not always inside an <a>) */
+html[data-theme='dark'] [data-app-page] footer .grid.h-7.w-7.place-items-center.rounded-lg.bg-black:not([data-theme-exempt] *) {
+  background: var(--dw-surface2) !important;
+  color: var(--dw-accent) !important;
 }
 /* White nav buttons (like View Demo on landing) become surface2 with light text */
 html[data-theme='dark'] [data-app-page] nav [class*="bg-white"]:not([data-theme-exempt] *) {
@@ -321,7 +452,8 @@ html[data-theme='dark'] [data-app-page] select {
   border-color: var(--dw-border);
 }
 html[data-theme='dark'] [data-app-page] input::placeholder,
-html[data-theme='dark'] [data-app-page] textarea::placeholder { color: var(--dw-faint); }
+html[data-theme='dark'] [data-app-page] textarea::placeholder,
+html[data-theme='dark'] [data-app-page] [class*="placeholder:text-zinc"]::placeholder { color: var(--dw-faint) !important; }
 
 /* ---- Scrollbars ---- */
 html[data-theme='dark'] [data-app-page] *::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -390,6 +522,24 @@ html[data-theme='dark'] [data-app-page] .glass-container .glass:focus-visible {
 html[data-theme='dark'] [data-app-page] .glass-container .glass::after { display: none !important; }
 html[data-theme='dark'] [data-app-page] .glass-lock-overlay .dw-lock { background: var(--dw-accent) !important; }
 html[data-theme='dark'] [data-app-page] .glass-lock-overlay .dw-lock svg { color: var(--dw-bg) !important; }
+html[data-theme='dark'] [data-app-page] .glass-lock-overlay {
+  background: rgba(12,15,21,0.78) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+/* Inline <style> dashboard overrides: selected glass card uses
+   black bg + lime halo — re-tint for dark mode */
+html[data-theme='dark'] [data-app-page] .glass-container .glass.selected {
+  background: var(--dw-surface2) !important;
+  border-color: var(--dw-accent) !important;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 0 2px var(--dw-accent) !important;
+}
+html[data-theme='dark'] [data-app-page] .glass-container .glass.selected::before {
+  background: var(--dw-surface2) !important;
+  color: var(--dw-text) !important;
+  border-top-color: var(--dw-border) !important;
+}
 
 /* dw-spot-card hover glow in dark */
 html[data-theme='dark'] [data-app-page] .dw-spot-card:hover {
