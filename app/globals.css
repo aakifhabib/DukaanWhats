@@ -502,8 +502,8 @@ html[data-theme='dark'] .site-theme-toggle:hover {
   box-shadow: 0 8px 24px -10px rgba(232, 255, 134, 0.35);
 }
 .site-theme-toggle .switch {
-  --st-dur: 0.4s;
-  --st-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --st-dur: 0.65s;
+  --st-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --st-dark: #0a0a0a;       /* zinc-950 – track (light) / rays / crescent / knob shadow */
   --st-light: #fafafa;      /* zinc-50   – knob disc */
   --st-track-light: #e4e4e7; /* zinc-200 – track when in dark mode */
