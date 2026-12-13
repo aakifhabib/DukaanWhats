@@ -19,7 +19,7 @@ import { useOptionalStoreLocale } from '@/lib/storeLocale'
    and the editor's field schema (so EVERYTHING in a theme is editable).
    ===================================================================== */
 
-type ThemeId = 'spike-premium' | 'shoe-app-premium' | 'trenzo-luxury' | 'sleek-beige' | 'sleek-dark' | 'sleek-editorial' | 'saffron-table' | 'atelier-bloom' | 'mono-market' | 'noir-gilt'
+type ThemeId = 'spike-premium' | 'shoe-app-premium' | 'trenzo-luxury' | 'sleek-beige' | 'sleek-dark' | 'sleek-editorial' | 'saffron-table' | 'atelier-bloom' | 'mono-market' | 'noir-gilt' | 'kicks-3d'
 
 /* ----------------------------- product helpers ----------------------------- */
 function toList(v: any): string[] {
@@ -230,11 +230,17 @@ const EXTRA: Record<ThemeId, Section> = {
     ta('storyText', 'House note'),
     t('signatureLine', 'Signature line'),
   ] },
+  'kicks-3d': { id: 'drops', label: 'Drop details', sub: 'Watermarks, edition line and features', fields: [
+    t('editionLabel', 'Edition label (e.g. DROP 01)'),
+    t('watermarkMain', 'Big watermark word (top-left of card on hover)'),
+    t('watermarkSub', 'Smaller watermark word (bottom-right of card on hover)'),
+    { key: 'features', label: 'Feature strip', type: 'list', max: 4, items: [{ key: 'title', label: 'Title' }, { key: 'desc', label: 'Description', multiline: true }] },
+  ] },
 }
 
 export function buildSchema(themeId: string): Section[] {
   const id = (EXTRA[themeId as ThemeId] ? themeId : 'spike-premium') as ThemeId
-  const second = ['sleek-beige', 'sleek-editorial', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'noir-gilt'].includes(id)
+  const second = ['sleek-beige', 'sleek-editorial', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'noir-gilt', 'kicks-3d'].includes(id)
   const hero: Section = { id: 'hero', label: 'Hero', sub: 'Headline, buttons and header image', fields: heroFields([], second) }
   return [BRAND, hero, EXTRA[id], HIGHLIGHTS, COLLECTION, PRODUCT, CART, SOCIALS, FOOTER]
 }
@@ -344,6 +350,15 @@ const DEFAULTS: Record<ThemeId, Record<string, any>> = {
     collectionTitle: 'The signature collection', collectionSubtitle: 'A focused edit, chosen piece by piece', brands: ['All', 'Signature', 'New', 'Sale'],
     footerAbout: 'An independent edit of considered pieces and enduring details.', showStats: false, stats: [], trustBadges: ['WhatsApp ordering', 'Cash on delivery'],
     deliveryNote: 'Delivery details are confirmed when you order.', returnNote: 'Contact us on WhatsApp for help with an exchange.',
+  },
+  'kicks-3d': {
+    accent: '#9bdc28', headerLabel: 'KICKS/3D', announcement: 'NEW DROP LIVE • 3D PREVIEW • CASH ON DELIVERY • FREE SHIPPING',
+    heroBadge: 'LIMITED DROP', heroTitle: 'Pick your pair.\nWatch it lift.', heroSubtitle: 'Hover any card to watch your next pair lift off the shelf. Premium drops, immersive preview, delivered to your door.',
+    ctaText: 'Shop the drop', secondaryCta: 'Open bag', featuredLabel: 'FEATURED',
+    editionLabel: 'DROP 01 / 2026', watermarkMain: '', watermarkSub: 'DROP',
+    features: [{ title: '24H dispatch', desc: 'Every order ships within a day.' }, { title: 'Cash on delivery', desc: 'Pay when it arrives at your door.' }, { title: '7-day returns', desc: 'Not right? Send it back, no questions.' }],
+    collectionTitle: 'The Drop', collectionSubtitle: 'Hover any card to see it lift off', brands: ['All', 'New', 'Hot', 'Sale'],
+    footerAbout: 'Limited drops. Immersive previews. Delivered fast with cash on delivery.', showStats: true,
   },
 }
 
@@ -2395,6 +2410,292 @@ function NoirGiltTheme({ S }: { S: any }) {
   )
 }
 
+/* ---------- Kicks3dTheme (3D Nike-style lift cards) ---------- */
+const KICKS_SKIN: Skin = {
+  root: 'bg-[#131313] text-white',
+  panel: 'bg-[#232323] text-white rounded-[20px] border border-white/10',
+  drawer: 'bg-[#1a1a1a] text-white border-l border-white/10',
+  scrim: 'bg-black/70 backdrop-blur-sm',
+  muted: 'text-white/55', line: 'border-white/10', soft: 'bg-white/5',
+  chip: 'border-white/20 hover:border-[var(--pm-accent)]', chipOn: 'bg-[var(--pm-accent)] text-black border-[var(--pm-accent)]', chipR: 'rounded-full',
+  btn: 'bg-[var(--pm-accent)] text-black rounded-full font-black', btnAlt: 'border border-white/30 text-white rounded-full hover:border-[var(--pm-accent)] hover:text-[var(--pm-accent)]',
+  input: 'bg-[#232323] border border-white/15 text-white focus:border-[var(--pm-accent)] rounded-full',
+  title: 'font-black italic tracking-tight', dock: 'bg-[#131313]/95 backdrop-blur border-white/10',
+}
+
+/* Four card variants: the original green/blue/red + one premium violet (the
+   "one more premium" add-on the user asked for). Cards cycle variants by index. */
+const KICKS_VARIANTS = [
+  { color: '#9bdc28' }, /* Nike lime */
+  { color: '#1da3c3' }, /* cyan */
+  { color: '#eb0e2f' }, /* crimson */
+  { color: '#b026ff' }, /* premium violet add-on */
+] as const
+
+function KickCard({ p, S, index }: any) {
+  const pct = discountPct(p)
+  const st = stockState(p)
+  const variant = KICKS_VARIANTS[index % KICKS_VARIANTS.length]
+  const col = variant.color
+  const wmMain = (S.c.watermarkMain || (S.c.headerLabel || 'K').charAt(0) || 'K').toUpperCase()
+  const wmSub  = (S.c.watermarkSub || 'DROP').toUpperCase()
+  const radialBg = `radial-gradient(ellipse at right top, ${col}ed 0%, #232323 47%, #232323 100%)`
+  const gradientBorder = `linear-gradient(45deg, #232323, #232323, #232323, #232323, ${col}) border-box`
+  return (
+    <article className="kicks-box group relative mx-auto" style={{ ['--kc' as any]: col, ['--kb' as any]: radialBg, ['--kborder' as any]: gradientBorder }}>
+      <span className="kicks-circle" aria-hidden />
+      <span className="kicks-wm kicks-wm--tl">{wmMain}</span>
+      <span className="kicks-wm kicks-wm--br">{wmSub}</span>
+      <button type="button" onClick={() => S.openProduct(p)} aria-label={`View ${p.name}`} className="kicks-product">
+        <Img src={p.images[0]} alt={p.name} className={`w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)] ${st === 'out' ? 'opacity-50 grayscale' : ''}`} />
+      </button>
+      <h3 className="kicks-name">{p.name}</h3>
+      <div className="kicks-price"><PriceLine p={p} S={S} big="text-[15px] font-black" strike="text-[11px] opacity-50 line-through" /></div>
+      <div className="absolute top-4 left-4 flex flex-col gap-1.5 pointer-events-none z-20">
+        {S.isHot(p) && <span className="h-6 px-2.5 inline-flex items-center rounded-full bg-black/70 backdrop-blur text-[10px] font-black tracking-widest text-[var(--kc)]">HOT</span>}
+        {pct > 0 && <span className="h-6 px-2.5 inline-flex items-center rounded-full bg-[var(--kc)] text-black text-[10px] font-black tracking-widest">−{pct}%</span>}
+        {st === 'low' && <span className="h-6 px-2.5 inline-flex items-center rounded-full bg-black/70 text-red-400 text-[10px] font-black tracking-widest">ONLY {p.stock} LEFT</span>}
+      </div>
+      <button type="button" onClick={() => S.toggleWish(p.id)} aria-label="Save" aria-pressed={S.isWished(p.id)} className={`absolute top-4 right-4 w-9 h-9 grid place-items-center rounded-full z-20 backdrop-blur-md transition ${S.isWished(p.id) ? 'bg-[var(--kc)] text-black' : 'bg-white/10 text-white hover:bg-white/20'}`}><Ic.heart c="w-4 h-4" fill={S.isWished(p.id)} /></button>
+      {st === 'out'
+        ? <span className="kicks-buy kicks-buy--disabled">Sold out</span>
+        : <button type="button" onClick={() => S.quickAdd(p)} className="kicks-buy">Add to bag</button>}
+    </article>
+  )
+}
+
+function Kicks3dTheme({ S }: { S: any }) {
+  const { c, filtered } = S
+  const brands = S.chips
+  const first = S.products[0]
+  const lines = splitLines(c.heroTitle)
+  const features = Array.isArray(c.features) ? c.features.slice(0, 4) : []
+  const initial = (c.headerLabel || 'K').charAt(0).toUpperCase()
+  return (
+    <div id="top" ref={S.rootRef} style={S.cssVars} className={`kicks-root relative min-h-screen antialiased overflow-x-clip ${KICKS_SKIN.root}`}>
+      <style>{PM_BASE_CSS + `
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;0,800;0,900;1,900&display=swap');
+.kicks-root{font-family:'Poppins',system-ui,sans-serif;background:#131313}
+
+/* ------- 3D product card (adapted from the Nike-style snippet the user provided) ------- */
+.kicks-box{
+  position:relative; transform-style:preserve-3d;
+  width:280px; height:360px;
+  border-radius:20px;
+  background:var(--kb);
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+  overflow:visible;
+}
+/* Gradient-accented border via masked ::after so the ring renders on top of the radial bg */
+.kicks-box::before{
+  position:absolute; content:"";
+  top:0; left:0;
+  width:100%; height:100%;
+  border-radius:2.25rem;
+  z-index:1; pointer-events:none;
+  border:0.14rem solid transparent;
+  background:var(--kborder);
+  -webkit-mask:linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite:destination-out;
+  mask-composite:exclude;
+}
+.kicks-wm{
+  position:absolute; font-weight:900; font-style:italic;
+  color:#fff; opacity:0; pointer-events:none;
+  transition:opacity .5s ease;
+  line-height:1; white-space:nowrap;
+  z-index:2;
+}
+.kicks-wm--tl{ top:14px;  left:14px;  font-size:4.2em; transform:translateZ(20px); }
+.kicks-wm--br{ bottom:14px; right:14px; font-size:3em;   transform:translateZ(20px); }
+.kicks-box:hover .kicks-wm{ opacity:.06; }
+.kicks-circle{
+  position:absolute; top:50%; left:50%;
+  width:180px; height:180px; border-radius:50%;
+  background:#fff;
+  transform:translate3d(-50%,-50%,0);
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+  z-index:3;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.55);
+}
+.kicks-box:hover .kicks-circle{ transform:translate3d(-50%,-50%,40px); }
+.kicks-product{
+  position:absolute; top:50%; left:50%;
+  width:88%; height:78%;
+  z-index:4;
+  transform:translate3d(-50%,-50%,0) rotate(-15deg);
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+  padding:0; margin:0; background:transparent; border:0;
+  display:block;
+}
+.kicks-box:hover .kicks-product{
+  transform:translate3d(-50%,-50%,110px) rotate(-20deg) scale(1.03);
+}
+.kicks-name{
+  position:absolute; top:0; left:0; right:0;
+  text-align:center; font-weight:900; font-style:italic;
+  font-size:1.05rem; line-height:1.15;
+  color:#fff; padding:0 18px;
+  transform:translate3d(0,0,75px);
+  opacity:0; z-index:10;
+  transition:all .55s cubic-bezier(.4,0,.2,1);
+  margin:0;
+}
+.kicks-box:hover .kicks-name{ top:30px; opacity:1; }
+.kicks-price{
+  position:absolute; top:58px; left:0; right:0;
+  text-align:center; font-weight:700;
+  color:rgba(255,255,255,.85);
+  transform:translate3d(0,0,60px);
+  opacity:0; z-index:10;
+  transition:all .55s cubic-bezier(.4,0,.2,1);
+  display:flex; justify-content:center; gap:8px; align-items:baseline;
+}
+.kicks-box:hover .kicks-price{ opacity:1; top:64px; }
+.kicks-buy{
+  position:absolute; bottom:22px; left:50%;
+  transform:translate3d(-50%,0,75px);
+  color:#000; background:var(--kc);
+  padding:10px 26px; border-radius:999px; border:0; cursor:pointer;
+  text-decoration:none; font-weight:900; font-size:.82rem;
+  letter-spacing:.06em;
+  opacity:0; z-index:10; white-space:nowrap;
+  transition:all .55s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 14px 30px -12px var(--kc);
+}
+.kicks-buy:hover{ filter:brightness(1.08) }
+.kicks-box:hover .kicks-buy{ bottom:30px; opacity:1; }
+.kicks-buy--disabled{
+  background:#555; color:#fff; pointer-events:none;
+  box-shadow:none;
+}
+.kicks-box:hover{ transform:translateY(-6px) }
+@media (prefers-reduced-motion:reduce){
+  .kicks-box,.kicks-circle,.kicks-product,.kicks-name,.kicks-price,.kicks-buy,.kicks-wm{transition-duration:.001ms!important}
+}
+/* page chrome */
+.kicks-marquee{display:flex;animation:kicksMarq 28s linear infinite}
+@keyframes kicksMarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.kicks-cta{background:var(--pm-accent);color:#000;font-weight:900;border-radius:999px;padding:14px 28px;letter-spacing:.04em;transition:transform .25s ease,box-shadow .25s ease;border:0;cursor:pointer}
+.kicks-cta:hover{transform:translateY(-2px);box-shadow:0 18px 30px -14px var(--pm-accent)}
+`}</style>
+
+      {c.showAnnouncement && c.announcement && (
+        <div className="bg-[var(--pm-accent)] text-black h-9 flex items-center overflow-hidden text-[11px] font-black tracking-[0.18em]">
+          <div className="kicks-marquee flex whitespace-nowrap gap-10 pr-10">
+            {Array.from({ length: 8 }).map((_, k) => <span key={k} className="flex items-center gap-10">{c.announcement}<span>✦</span></span>)}
+          </div>
+        </div>
+      )}
+
+      <header className="sticky top-0 z-30 bg-[#131313]/80 backdrop-blur-xl border-b border-white/10">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 h-[72px] flex items-center justify-between gap-4">
+          <a href="#top" className="flex items-center gap-3 min-w-0">
+            {c.logoImage
+              ? <img src={c.logoImage} alt="" className="h-10 w-10 rounded-xl object-cover" />
+              : <span className="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-[var(--pm-accent)] text-black font-black italic text-[20px]">{initial}</span>}
+            <span className="hidden sm:block font-black italic text-[18px] tracking-tight">{c.headerLabel}</span>
+          </a>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => S.setSavedOnly(!S.savedOnly)} aria-label="Saved" aria-pressed={S.savedOnly} className={`relative w-10 h-10 grid place-items-center rounded-full transition ${S.savedOnly ? 'bg-[var(--pm-accent)] text-black' : 'bg-white/10 text-white hover:bg-white/20'}`}><Ic.heart c="w-[18px] h-[18px]" fill={S.savedOnly} />{S.wish.length > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-red-500 text-white text-[10px] font-black">{S.wish.length}</span>}</button>
+            <button type="button" onClick={S.openCart} aria-label="Open bag" title="Open your bag" className="relative w-10 h-10 grid place-items-center rounded-full bg-white text-black transition hover:bg-[var(--pm-accent)]"><Ic.bag c="w-[18px] h-[18px]" />{S.cartCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-[var(--pm-accent)] text-black text-[10px] font-black ring-2 ring-[#131313]">{S.cartCount}</span>}</button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-[1280px] mx-auto px-4 md:px-6 pt-10 md:pt-16 pb-24">
+        <section className="relative grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-6 items-center min-h-[560px]">
+          <div>
+            {c.editionLabel && <div className="inline-flex items-center gap-3 text-[10.5px] font-black tracking-[0.28em] text-[var(--pm-accent)]"><span className="w-10 h-px bg-[var(--pm-accent)]" />{c.editionLabel}</div>}
+            <h1 className="mt-5 font-black italic text-[clamp(44px,8vw,104px)] leading-[0.9] tracking-tight">
+              {lines.map((l: string, i: number) => <span key={i} className="block">{l}</span>)}
+            </h1>
+            <p className="mt-5 max-w-[460px] text-[14px] leading-[1.7] text-white/65">{c.heroSubtitle}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button type="button" onClick={e => S.scrollTo(e, 'pm-collection')} className="kicks-cta inline-flex items-center gap-2">{c.ctaText}<Ic.right c="w-4 h-4" /></button>
+              {c.secondaryCta && <button type="button" onClick={S.openCart} className="h-[50px] px-6 rounded-full border border-white/25 text-white text-[13px] font-bold hover:border-[var(--pm-accent)] hover:text-[var(--pm-accent)] transition">{c.secondaryCta}</button>}
+            </div>
+            {features.length > 0 && (
+              <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-[640px]">
+                {features.map((f: any, i: number) => (
+                  <div key={i} className="border-l-2 border-[var(--pm-accent)] pl-3">
+                    <div className="text-[13px] font-black">{f.title}</div>
+                    <div className="text-[11px] text-white/50 mt-0.5 leading-snug">{f.desc}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          {first && (
+            <div className="relative flex justify-center lg:justify-end py-10 lg:py-0">
+              <div className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgba(155,220,40,0.2),transparent_60%)] blur-2xl" aria-hidden />
+              <div className="relative scale-[0.85] md:scale-100 pointer-events-none"><KickCard p={first} S={S} index={0} /></div>
+              {c.featuredLabel && <span className="absolute top-2 left-1/2 -translate-x-1/2 lg:left-auto lg:right-0 h-7 px-3 inline-flex items-center rounded-full bg-black text-[var(--pm-accent)] text-[10px] font-black tracking-widest">{c.featuredLabel}</span>}
+            </div>
+          )}
+        </section>
+
+        {brands.length > 0 && (
+          <section className="mt-14">
+            <div className="flex gap-3 overflow-x-auto pm-sb pb-1">
+              {brands.map((b: string) => {
+                const on = S.active === b
+                return (
+                  <button type="button" key={b} onClick={() => S.setActive(b)} aria-pressed={on} className={`shrink-0 h-11 px-5 rounded-full font-black italic text-[13px] tracking-wide transition-all ${on ? 'bg-[var(--pm-accent)] text-black scale-105' : 'bg-white/5 text-white/70 hover:bg-white/10'}`}>{b}</button>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
+        {c.showSearch && <div className="mt-7 max-w-md">
+          <SearchBox S={S} id="kicks-search" inputClass={`h-12 px-5 ${KICKS_SKIN.input}`} icon="w-[18px] h-[18px]" />
+        </div>}
+
+        <section id="pm-collection" className="mt-14">
+          <div className="flex items-end justify-between flex-wrap gap-3">
+            <div>
+              <div className="text-[11px] font-black tracking-[0.28em] text-[var(--pm-accent)] italic">{c.collectionSubtitle}</div>
+              <h2 className="mt-1 font-black italic text-[clamp(36px,5vw,64px)] leading-none">{c.collectionTitle}</h2>
+            </div>
+            <div className="flex items-center gap-4 text-[12px] text-white/50 font-bold">
+              <span>{filtered.length} items</span>
+              {c.showSort && <SortSelect S={S} className="h-10 px-4 rounded-full bg-[#232323] border border-white/10 text-white text-[12px] font-bold" />}
+            </div>
+          </div>
+
+          <div className="mt-12 flex flex-wrap justify-center gap-x-10 gap-y-16 md:gap-x-14 md:gap-y-20 [perspective:1200px]">
+            {filtered.map((p: any, i: number) => <KickCard key={p.id} p={p} S={S} index={i} />)}
+          </div>
+
+          {filtered.length === 0 && (
+            <div className="mt-12 rounded-[20px] bg-[#232323] py-14 text-center">
+              <div className="text-[22px] font-black italic">Nothing in this drop</div>
+              <button type="button" onClick={() => { S.setQuery(''); S.setActive('All'); S.setSavedOnly(false) }} className="mt-5 kicks-cta">Reset filters</button>
+            </div>
+          )}
+        </section>
+
+        <footer className="mt-20 pt-10 border-t border-white/10">
+          <div className="grid md:grid-cols-[1.4fr_1fr] gap-8 items-end">
+            <div>
+              <div className="font-black italic text-[22px]">{c.headerLabel}</div>
+              <p className="mt-3 max-w-[480px] text-[13px] text-white/55 leading-[1.7]">{c.footerAbout}</p>
+            </div>
+            <div className="text-[12px] text-white/50 space-y-1 md:text-right">
+              {c.instagram && <div>IG <span className="text-[var(--pm-accent)] font-bold">{c.instagram}</span></div>}
+              {c.address && <div>{c.address}</div>}
+              <div>© {S.profile?.business_name || c.headerLabel}</div>
+            </div>
+          </div>
+        </footer>
+      </main>
+
+      <Overlays S={S} skin={KICKS_SKIN} layout="sheet" />
+    </div>
+  )
+}
+
 const THEME_VIEWS: Record<string, (p: { S: any }) => any> = {
   'spike-premium': SpikePremiumTheme,
   'shoe-app-premium': ShoeAppPremiumTheme,
@@ -2406,6 +2707,7 @@ const THEME_VIEWS: Record<string, (p: { S: any }) => any> = {
   'atelier-bloom': AtelierBloomTheme,
   'mono-market': MonoMarketTheme,
   'noir-gilt': NoirGiltTheme,
+  'kicks-3d': Kicks3dTheme,
 }
 
 function ThemeHost({ View, themeId, ...rest }: any) {
