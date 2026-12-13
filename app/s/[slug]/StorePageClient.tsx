@@ -132,16 +132,20 @@ export default function StorePageClient({ slug }: { slug: string }) {
   if (!profile) return <main className="min-h-screen grid place-items-center bg-[#F8F7F5] p-5"><div className="text-center"><h1 className="font-black text-[20px]">Store not found</h1><p className="mt-2 text-[12px] opacity-60">We couldn’t find a store at /s/{slug}</p><Link href="/" className="mt-5 inline-flex h-10 items-center justify-center rounded-full bg-black px-5 text-[12px] font-bold text-white">Go home</Link></div></main>
 
   const themeId = profile?.store_theme || 'classic'
-  const isPremium = ['spike-premium', 'shoe-app-premium', 'trenzo-luxury', 'sleek-beige', 'sleek-dark', 'sleek-editorial', 'saffron-table', 'atelier-bloom', 'mono-market', 'noir-gilt'].includes(themeId)
+  const isPremium = ['spike-premium', 'shoe-app-premium', 'trenzo-luxury', 'sleek-beige', 'sleek-dark', 'sleek-editorial', 'saffron-table', 'atelier-bloom', 'mono-market', 'noir-gilt', 'kicks-3d'].includes(themeId)
   const enrichedProfile = { ...profile, premium_custom: profile?.premium_custom || {}, business_name: profile.business_name, whatsapp_number: profile.whatsapp_number }
   const onCheckout = () => { setShowCart(false); setCheckoutOpen(true) }
   const rendererProps = { themeId, profile: enrichedProfile, products, cart, setShowCart, onAdd, onOpen, track, selectedProduct, setSelectedProduct, onRemove, onCheckout }
   const storeView = isPremium
     ? <PremiumThemeRenderer {...rendererProps} />
     : <BasicTheme profile={enrichedProfile} products={products} cart={cart} onAdd={onAdd} onOpen={onOpen} onRemove={onRemove} showCart={showCart} setShowCart={setShowCart} selectedProduct={selectedProduct} setSelectedProduct={setSelectedProduct} onCheckout={onCheckout} track={track} />
-  return <StoreLocaleProvider key={slug} initialLanguage={profile.store_language === 'ur' ? 'ur' : 'en'}>
+  // Kicks 3D is designed as an English-only dark sneaker-drop theme — do not
+  // show the Urdu language toggle on it; force English.
+  const hideLanguageToggle = themeId === 'kicks-3d'
+  const effectiveLanguage = hideLanguageToggle ? 'en' as const : (profile.store_language === 'ur' ? 'ur' : 'en')
+  return <StoreLocaleProvider key={slug} initialLanguage={effectiveLanguage}>
     {storeView}
-    <StoreLanguageToggle />
+    {!hideLanguageToggle && <StoreLanguageToggle />}
     {checkoutOpen && <OrderCheckoutModal profile={enrichedProfile} cart={cart} onClose={() => setCheckoutOpen(false)} onSuccess={finishOrder} track={track} />}
   </StoreLocaleProvider>
 }

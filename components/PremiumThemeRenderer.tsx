@@ -2447,7 +2447,7 @@ function KickCard({ p, S, index }: any) {
       <span className="kicks-wm kicks-wm--tl">{wmMain}</span>
       <span className="kicks-wm kicks-wm--br">{wmSub}</span>
       <button type="button" onClick={() => S.openProduct(p)} aria-label={`View ${p.name}`} className="kicks-product">
-        <Img src={p.images[0]} alt={p.name} className={`w-full h-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)] ${st === 'out' ? 'opacity-50 grayscale' : ''}`} />
+        <Img src={p.images[0]} alt={p.name} className={`max-w-full max-h-[260px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)] ${st === 'out' ? 'opacity-50 grayscale' : ''}`} />
       </button>
       <h3 className="kicks-name">{p.name}</h3>
       <div className="kicks-price"><PriceLine p={p} S={S} big="text-[15px] font-black" strike="text-[11px] opacity-50 line-through" /></div>
@@ -2480,25 +2480,27 @@ function Kicks3dTheme({ S }: { S: any }) {
 /* ------- 3D product card (adapted from the Nike-style snippet the user provided) ------- */
 .kicks-box{
   position:relative; transform-style:preserve-3d;
-  width:280px; height:360px;
+  width:300px; height:400px; margin:10px;
   border-radius:20px;
   background:var(--kb);
   transition:transform .55s cubic-bezier(.4,0,.2,1);
   overflow:visible;
 }
-/* Gradient-accented border via masked ::after so the ring renders on top of the radial bg */
+/* Gradient-accented border ring via masked ::before (matches the
+   -webkit-mask-composite technique from the original snippet) */
 .kicks-box::before{
   position:absolute; content:"";
   top:0; left:0;
   width:100%; height:100%;
   border-radius:2.25rem;
   z-index:1; pointer-events:none;
-  border:0.14rem solid transparent;
+  border:0.155rem solid transparent;
   background:var(--kborder);
   -webkit-mask:linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite:destination-out;
   mask-composite:exclude;
 }
+/* Italic watermarks that fade in on hover */
 .kicks-wm{
   position:absolute; font-weight:900; font-style:italic;
   color:#fff; opacity:0; pointer-events:none;
@@ -2506,22 +2508,23 @@ function Kicks3dTheme({ S }: { S: any }) {
   line-height:1; white-space:nowrap;
   z-index:2;
 }
-.kicks-wm--tl{ top:14px;  left:14px;  font-size:4.2em; transform:translateZ(20px); }
-.kicks-wm--br{ bottom:14px; right:14px; font-size:3em;   transform:translateZ(20px); }
-.kicks-box:hover .kicks-wm{ opacity:.06; }
+.kicks-wm--tl{ top:20px;  left:20px;  font-size:6em;   transform:translateZ(20px); }
+.kicks-wm--br{ bottom:20px; right:20px; font-size:4.5em; transform:translateZ(20px); }
+.kicks-box:hover .kicks-wm{ opacity:.04; }
+/* White disc that slides forward in 3D */
 .kicks-circle{
   position:absolute; top:50%; left:50%;
-  width:180px; height:180px; border-radius:50%;
+  width:200px; height:200px; border-radius:50%;
   background:#fff;
   transform:translate3d(-50%,-50%,0);
   transition:transform .55s cubic-bezier(.4,0,.2,1);
   z-index:3;
-  box-shadow:0 30px 60px -20px rgba(0,0,0,.55);
 }
-.kicks-box:hover .kicks-circle{ transform:translate3d(-50%,-50%,40px); }
+.kicks-box:hover .kicks-circle{ transform:translate3d(-50%,-50%,35px); }
+/* Product image — floats out of the card on hover */
 .kicks-product{
   position:absolute; top:50%; left:50%;
-  width:88%; height:78%;
+  max-width:300px;
   z-index:4;
   transform:translate3d(-50%,-50%,0) rotate(-15deg);
   transition:transform .55s cubic-bezier(.4,0,.2,1);
@@ -2529,45 +2532,46 @@ function Kicks3dTheme({ S }: { S: any }) {
   display:block;
 }
 .kicks-box:hover .kicks-product{
-  transform:translate3d(-50%,-50%,110px) rotate(-20deg) scale(1.03);
+  transform:translate3d(-50%,-50%,100px) rotate(-15deg);
 }
+/* Name slides down from the top */
 .kicks-name{
   position:absolute; top:0; left:0; right:0;
-  text-align:center; font-weight:900; font-style:italic;
-  font-size:1.05rem; line-height:1.15;
-  color:#fff; padding:0 18px;
+  text-align:center; font-weight:900;
+  color:#fff;
   transform:translate3d(0,0,75px);
+  width:100%;
   opacity:0; z-index:10;
   transition:all .55s cubic-bezier(.4,0,.2,1);
   margin:0;
 }
-.kicks-box:hover .kicks-name{ top:30px; opacity:1; }
+.kicks-box:hover .kicks-name{ top:40px; opacity:1; }
+/* Price fades in just above the buy button */
 .kicks-price{
-  position:absolute; top:58px; left:0; right:0;
-  text-align:center; font-weight:700;
-  color:rgba(255,255,255,.85);
-  transform:translate3d(0,0,60px);
+  position:absolute; bottom:0; left:50%;
+  transform:translate3d(-50%,0,70px);
+  color:#fff;
   opacity:0; z-index:10;
   transition:all .55s cubic-bezier(.4,0,.2,1);
   display:flex; justify-content:center; gap:8px; align-items:baseline;
+  white-space:nowrap;
 }
-.kicks-box:hover .kicks-price{ opacity:1; top:64px; }
+.kicks-box:hover .kicks-price{ opacity:1; bottom:76px; }
+/* Add-to-bag CTA slides up from the bottom */
 .kicks-buy{
-  position:absolute; bottom:22px; left:50%;
+  position:absolute; bottom:0; left:50%;
   transform:translate3d(-50%,0,75px);
-  color:#000; background:var(--kc);
-  padding:10px 26px; border-radius:999px; border:0; cursor:pointer;
-  text-decoration:none; font-weight:900; font-size:.82rem;
-  letter-spacing:.06em;
+  color:#fff; background:#333;
+  padding:10px 25px; border-radius:30px; border:0; cursor:pointer;
+  text-decoration:none; font-weight:900;
   opacity:0; z-index:10; white-space:nowrap;
   transition:all .55s cubic-bezier(.4,0,.2,1);
-  box-shadow:0 14px 30px -12px var(--kc);
 }
-.kicks-buy:hover{ filter:brightness(1.08) }
-.kicks-box:hover .kicks-buy{ bottom:30px; opacity:1; }
+.kicks-buy:hover{ filter:brightness(1.1) }
+.kicks-box:hover .kicks-buy{ bottom:30px; opacity:1; background:var(--kc); color:#000; box-shadow:0 14px 30px -12px var(--kc); }
 .kicks-buy--disabled{
-  background:#555; color:#fff; pointer-events:none;
-  box-shadow:none;
+  background:#555 !important; color:#fff !important; pointer-events:none;
+  box-shadow:none !important;
 }
 .kicks-box:hover{ transform:translateY(-6px) }
 @media (prefers-reduced-motion:reduce){
@@ -2629,7 +2633,7 @@ function Kicks3dTheme({ S }: { S: any }) {
           {first && (
             <div className="relative flex justify-center lg:justify-end py-10 lg:py-0">
               <div className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgba(155,220,40,0.2),transparent_60%)] blur-2xl" aria-hidden />
-              <div className="relative scale-[0.85] md:scale-100 pointer-events-none"><KickCard p={first} S={S} index={0} /></div>
+              <div className="relative scale-[0.78] md:scale-95 pointer-events-none my-[-20px]"><KickCard p={first} S={S} index={0} /></div>
               {c.featuredLabel && <span className="absolute top-2 left-1/2 -translate-x-1/2 lg:left-auto lg:right-0 h-7 px-3 inline-flex items-center rounded-full bg-black text-[var(--pm-accent)] text-[10px] font-black tracking-widest">{c.featuredLabel}</span>}
             </div>
           )}

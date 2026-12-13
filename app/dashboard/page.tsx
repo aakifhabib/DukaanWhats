@@ -250,6 +250,22 @@ function MiniStorefront({ theme }: { theme: any }) {
     )
   }
 
+  if (id === 'kicks-3d') {
+    return (
+      <div className="h-full w-full flex flex-col overflow-hidden bg-[#131313] text-white font-black italic">
+        <div className="bg-[#9bdc28] text-black py-1 text-center text-[4px] tracking-[.18em]">NEW DROP • 3D PREVIEW • COD</div>
+        <div className="flex items-center justify-between border-b border-white/10 px-2 py-1.5 text-[6px]"><span>KICKS/3D</span><span>♡　BAG</span></div>
+        <div className="flex-1 relative">
+          <div className="absolute inset-3 rounded-[20px]" style={{ background: 'radial-gradient(ellipse at right top, #9bdc28ed 0%, #232323 47%, #232323 100%)' }} />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[32%] aspect-square rounded-full bg-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.55)]" />
+          <div className="absolute inset-0 flex items-center justify-center rotate-[-15deg]"><img src={img1} alt="" className="w-[70%] object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]" /></div>
+          <div className="absolute bottom-3 left-0 right-0 text-center"><div className="text-[6px]">KICKS/3D</div><div className="mt-1 mx-auto w-1/2 h-4 rounded-full bg-[#9bdc28] text-black grid place-items-center text-[4px] not-italic font-black tracking-widest">ADD TO BAG</div></div>
+        </div>
+        <div className="grid grid-cols-3 gap-1 p-1.5">{[img2,img3,img1].map((im,i)=><div key={i} className="relative rounded-[14px] overflow-hidden" style={{ background: ['radial-gradient(ellipse at right top,#1da3c3ed 0%,#232323 47%,#232323 100%)','radial-gradient(ellipse at right top,#eb0e2fed 0%,#232323 47%,#232323 100%)','radial-gradient(ellipse at right top,#b026ffed 0%,#232323 47%,#232323 100%)'][i] }}><div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[45%] aspect-square rounded-full bg-white" /><img src={im} alt="" className="relative w-full h-full object-contain p-2 rotate-[-15deg]"/></div>)}</div>
+      </div>
+    )
+  }
+
   return (
     <div className="h-full w-full flex flex-col overflow-hidden" style={{ background: bg }}>
       <div className="h-2 w-full" style={{ background: accent }} />
@@ -635,7 +651,7 @@ export default function Dashboard() {
   const plans: PlanDef[] = [
     { id: 'basic', name: 'Basic', monthly: 0, yearlyMonthly: 0, yearlyTotal: 0, products: 5, imagesPerProduct: 1, advancedAllowed: 3, premiumAllowed: 0, stores: 1, features: ['5 Products', '1 Image / product', 'All 3 Basic Themes', '3 of 8 Advanced Themes', 'COD Only', 'Watermark'] },
     { id: 'advanced', name: 'Advanced', monthly: 899, yearlyMonthly: 699, yearlyTotal: 8388, products: 25, imagesPerProduct: 5, advancedAllowed: 8, premiumAllowed: 0, stores: 3, features: ['25 Products', '5 Images / product', 'All 3 Basic Themes', 'All 8 Advanced Themes', 'Premium themes locked', 'Orders Dashboard', 'Delivery areas, fees, pickup & COD'] },
-    { id: 'premium', name: 'Premium', monthly: 2999, yearlyMonthly: 2499, yearlyTotal: 29988, products: 999999, imagesPerProduct: 999999, advancedAllowed: 'all', premiumAllowed: 'all', stores: 999999, features: ['Unlimited Products', 'Unlimited Images', 'Every Theme (3 Basic + 8 Advanced + 10 Premium)', 'No Watermark', 'Live Analytics', 'Orders Dashboard + delivery settings'] },
+    { id: 'premium', name: 'Premium', monthly: 2999, yearlyMonthly: 2499, yearlyTotal: 29988, products: 999999, imagesPerProduct: 999999, advancedAllowed: 'all', premiumAllowed: 'all', stores: 999999, features: ['Unlimited Products', 'Unlimited Images', 'Every Theme (3 Basic + 8 Advanced + 11 Premium)', 'No Watermark', 'Live Analytics', 'Orders Dashboard + delivery settings'] },
   ]
 
   const storeGrowthReady = Boolean(profile && Object.prototype.hasOwnProperty.call(profile, 'store_language'))
@@ -795,7 +811,7 @@ Upgrade to unlock all 8 Advanced themes.`)
     } catch (error: any) {
       setErrorMsg(error?.message || 'Theme was selected but could not be saved. Use Save & publish to retry.')
     }
-    if (['spike-premium','shoe-app-premium','trenzo-luxury','sleek-beige','sleek-dark','sleek-editorial','saffron-table','atelier-bloom','mono-market','noir-gilt'].includes(t.id)) {
+    if (['spike-premium','shoe-app-premium','trenzo-luxury','sleek-beige','sleek-dark','sleek-editorial','saffron-table','atelier-bloom','mono-market','noir-gilt','kicks-3d'].includes(t.id)) {
       setTimeout(()=> {
         document.getElementById('premium-editor-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }, 150)
