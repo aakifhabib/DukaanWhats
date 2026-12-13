@@ -26,7 +26,11 @@ export type Product = {
   created_at?: string
 }
 
-const PUBLIC_PROFILE_COLUMNS = 'id,business_name,store_slug,whatsapp_number,store_theme,current_plan,premium_custom,instagram'
+// Columns guaranteed to exist (used in the final fallback when newer columns
+// have not been migrated yet on some databases).
+const BASE_PROFILE_COLUMNS = 'id,business_name,store_slug,whatsapp_number,store_theme,current_plan,premium_custom'
+// Optional columns added later — queries must gracefully fall back if they're missing.
+const OPTIONAL_PROFILE_COLUMNS = 'instagram'
 const STORE_SETTINGS_COLUMNS = 'store_language,delivery_enabled,delivery_fee,delivery_areas,pickup_enabled,cod_enabled,cod_details,seo_title,seo_description'
 const PUBLIC_PRODUCT_COLUMNS = 'id,user_id,name,price,stock,image_url,image_urls,created_at,description,category,sizes,colors,original_price'
 
@@ -52,16 +56,17 @@ export default function StorePageClient({ slug }: { slug: string }) {
       setLoading(true)
       setLoadError('')
       try {
-        // Try a single query with ALL columns first. If settings columns don't exist
-        // (migration not yet applied), fall back to just the public columns and use
-        // sensible defaults for delivery/pickup/COD settings.
-        const allColumns = `${PUBLIC_PROFILE_COLUMNS},${STORE_SETTINGS_COLUMNS}`
+        // Try a single query with ALL known columns first. If optional columns
+        // (instagram, store-growth settings) haven't been added to the schema yet,
+        // fall back to the guaranteed base columns and fill in sensible defaults.
+        const allColumns = `${BASE_PROFILE_COLUMNS},${OPTIONAL_PROFILE_COLUMNS},${STORE_SETTINGS_COLUMNS}`
         let prof: any = null
         let settingsFailed = false
         const first = await publicSupabase.from('profiles').select(allColumns).eq('store_slug', slug).maybeSingle()
         if (first.error) {
           settingsFailed = true
-          const fallback = await publicSupabase.from('profiles').select(PUBLIC_PROFILE_COLUMNS).eq('store_slug', slug).maybeSingle()
+          // Second attempt: just the base columns (no optional, no settings).
+          const fallback = await publicSupabase.from('profiles').select(BASE_PROFILE_COLUMNS).eq('store_slug', slug).maybeSingle()
           if (fallback.error) throw fallback.error
           prof = fallback.data
         } else {
@@ -78,6 +83,7 @@ export default function StorePageClient({ slug }: { slug: string }) {
           store_language: 'en' as 'en' | 'ur',
           seo_title: null as string | null,
           seo_description: null as string | null,
+          instagram: null as string | null,
           ...prof,
           store_growth_ready: !settingsFailed,
         }

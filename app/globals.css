@@ -127,97 +127,316 @@ textarea {
   }
 }
 
-/* User-selected/system theme for DukaanWhats app pages. Public seller stores and
-   in-dashboard store previews opt out so their chosen storefront design is preserved. */
+/* ================================================================
+   User-selected/system theme for DukaanWhats app pages (landing,
+   login, dashboard, pricing, etc.). Public seller stores (/s/[slug])
+   and in-dashboard store previews are exempt so their chosen
+   storefront design is preserved.
+
+   Palette:
+     --bg       page background (deep slate)
+     --surface  cards / inputs / nav
+     --surface2 elevated surface (hover, modals)
+     --border   hairline
+     --border-2 stronger borders
+     --text     primary text
+     --muted    secondary text
+     --faint    tertiary text / placeholders
+     --accent   brand lime (kept from light mode)
+   ================================================================ */
 html[data-theme='dark'] {
   color-scheme: dark;
-  --dw-ink: #edf0f5;
-  --dw-paper: #101319;
+  --dw-bg: #0c0f15;
+  --dw-surface: #141923;
+  --dw-surface2: #1b2130;
+  --dw-border: #262d3b;
+  --dw-border2: #343c4d;
+  --dw-text: #eef1f6;
+  --dw-muted: #a8b1c0;
+  --dw-faint: #768092;
+  --dw-accent: #E8FF86;
 }
 
 html[data-theme='dark'] body {
-  color: #edf0f5;
-  background: #101319;
+  color: var(--dw-text);
+  background: var(--dw-bg);
 }
 
+/* ---- Page wrapper ---- */
 html[data-theme='dark'] [data-app-page] {
-  color: #edf0f5 !important;
-  background-color: #101319 !important;
+  color: var(--dw-text) !important;
+  background-color: var(--dw-bg) !important;
 }
 
-html[data-theme='dark'] [data-app-page] [class*="bg-white"]:not([data-theme-exempt] *),
+/* ---- Override inline landing-page backgrounds ---- */
+html[data-theme='dark'] [data-app-page][style*="background"] {
+  background-color: var(--dw-bg) !important;
+}
+html[data-theme='dark'] [data-app-page] header[style*="backdrop"] {
+  background: rgba(12,15,21,0.78) !important;
+  border-bottom-color: var(--dw-border) !important;
+}
+html[data-theme='dark'] [data-app-page] header[style*="backdrop"] .logo-text { color: var(--dw-text); }
+html[data-theme='dark'] [data-app-page] header[style*="backdrop"] .logo-text span { color: var(--dw-muted); }
+
+/* ---- Backgrounds: map all light cards/surfaces to --dw-surface ---- */
+html[data-theme='dark'] [data-app-page] [class*="bg-white"]:not([data-theme-exempt] *):not([class*="bg-white/"]),
 html[data-theme='dark'] [data-app-page] [class*="bg-zinc-50"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-zinc-100"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-zinc-200"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-[#F8F7F5]"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class*="bg-[#FAFAF9]"]:not([data-theme-exempt] *),
-html[data-theme='dark'] [data-app-page] [class*="bg-[#F7F7F5]"]:not([data-theme-exempt] *) {
-  background-color: #1a1f28 !important;
+html[data-theme='dark'] [data-app-page] [class*="bg-[#F7F7F5]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#FCFBF9]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#F5F1EB]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#F4F4F2]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#F3F3EF]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#FFF8F0]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#F0F0FF]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#F2F0FF]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#F4EFE9]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#F8F0E3]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-amber-50"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-emerald-50"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-red-50"]:not([data-theme-exempt] *) {
+  background-color: var(--dw-surface) !important;
 }
 
+/* Hover states: "hover to black/white" buttons invert in dark */
+html[data-theme='dark'] [data-app-page] [class*="hover:bg-black"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="hover:bg-zinc-900"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="hover\:bg-black"]:not([data-theme-exempt] *) {
+  background-color: var(--dw-accent) !important;
+  color: #0c0f15 !important;
+}
+html[data-theme='dark'] [data-app-page] [class*="hover:bg-white"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="hover\:bg-white"]:not([data-theme-exempt] *) {
+  background-color: var(--dw-surface2) !important;
+  color: var(--dw-text) !important;
+}
+
+/* Primary black buttons -> elevated dark surface with crisp text;
+   buttons that sit on the accent lime background must stay dark. */
+html[data-theme='dark'] [data-app-page] [class*="bg-black"]:not([class*="bg-black/"]):not([data-theme-exempt] *):not([class*="bg-[#E8FF86]"] *):not([class*="bg-[#D9FF3F]"] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#0A0A0A]"]:not([data-theme-exempt] *):not([class*="bg-[#E8FF86]"] *):not([class*="bg-[#D9FF3F]"] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#111]"]:not([data-theme-exempt] *):not([class*="bg-[#E8FF86]"] *):not([class*="bg-[#D9FF3F]"] *) {
+  background-color: var(--dw-surface2) !important;
+  color: var(--dw-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+html[data-theme='dark'] [data-app-page] [class*="bg-black"]:not([class*="bg-black/"]):not([data-theme-exempt] *) > *,
+html[data-theme='dark'] [data-app-page] [class*="bg-[#0A0A0A]"]:not([data-theme-exempt] *) > *,
+html[data-theme='dark'] [data-app-page] [class*="bg-[#111]"]:not([data-theme-exempt] *) > * {
+  color: inherit;
+}
+
+/* ---- Borders ---- */
 html[data-theme='dark'] [data-app-page] [class*="border-zinc-"]:not([data-theme-exempt] *),
-html[data-theme='dark'] [data-app-page] [class*="border-black"]:not([data-theme-exempt] *) {
-  border-color: #343b47 !important;
+html[data-theme='dark'] [data-app-page] [class*="border-black/"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="border-black"]:not([class*="border-black/"]):not([data-theme-exempt] *) {
+  border-color: var(--dw-border) !important;
 }
 
+/* ---- Text colors ---- */
 html[data-theme='dark'] [data-app-page] [class~="text-zinc-900"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class~="text-zinc-800"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class~="text-zinc-700"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class~="text-zinc-600"]:not([data-theme-exempt] *),
-html[data-theme='dark'] [data-app-page] [class~="text-[#0A0A0A]"]:not([data-theme-exempt] *),
-html[data-theme='dark'] [data-app-page] [class~="text-[#111]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="text-[#0A0A0A]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="text-[#111]"]:not([data-theme-exempt] *),
 html[data-theme='dark'] [data-app-page] [class~="text-black"]:not([data-theme-exempt] *) {
-  color: #e7ebf1 !important;
+  color: var(--dw-text) !important;
+}
+html[data-theme='dark'] [data-app-page] [class~="text-zinc-500"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class~="text-zinc-400"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="text-zinc-600"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="hover:text-black"]:not([data-theme-exempt] *) {
+  color: var(--dw-muted) !important;
+}
+html[data-theme='dark'] [data-app-page] [class~="text-zinc-300"]:not([data-theme-exempt] *) {
+  color: var(--dw-muted) !important;
+}
+/* Note: we do NOT globally force opacity-50/60 text colors because those
+   classes are also used on backgrounds, dividers and icons which need to
+   keep their own color. */
+
+/* Accent / lime backgrounds keep dark text for contrast */
+html[data-theme='dark'] [data-app-page] [class*="bg-[#E8FF86]"],
+html[data-theme='dark'] [data-app-page] [class*="bg-[#D9FF3F]"] {
+  color: #0c0f15 !important;
+}
+html[data-theme='dark'] [data-app-page] [class*="bg-[#E8FF86]"] *,
+html[data-theme='dark'] [data-app-page] [class*="bg-[#D9FF3F]"] * {
+  color: #0c0f15 !important;
 }
 
-html[data-theme='dark'] [data-app-page] [class~="text-zinc-500"]:not([data-theme-exempt] *) {
-  color: #aab3c0 !important;
+/* ---- Landing-page decorative overlays: dim the multiply-noise so it doesn't
+   blow out highlights; swap the black dot-grid to faint white dots; recolour
+   the hero radial glow to lime. ---- */
+html[data-theme='dark'] [data-app-page] [style*="mix-blend-multiply"] {
+  opacity: 0.22 !important;
+}
+html[data-theme='dark'] [data-app-page] [style*="radial-gradient(circle at 1px 1px, black"] {
+  background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.075) 1px, transparent 0) !important;
+  opacity: 1 !important;
+}
+html[data-theme='dark'] [data-app-page] [style*="radial-gradient(1200px"] {
+  background-image:
+    radial-gradient(1000px 520px at 10% -10%, rgba(232,255,134,0.12), transparent 60%),
+    radial-gradient(800px 500px at 90% 10%, rgba(232,255,255,0.04), transparent 60%) !important;
 }
 
-html[data-theme='dark'] [data-app-page] [class~="text-zinc-400"]:not([data-theme-exempt] *) {
-  color: #929cab !important;
+/* ---- Header logo mark (black tile with white "D"): invert to dark tile with lime D ---- */
+html[data-theme='dark'] [data-app-page] header a .grid.h-8.w-8.place-items-center,
+html[data-theme='dark'] [data-app-page] header a .grid.h-9.w-9.place-items-center,
+html[data-theme='dark'] [data-app-page] .top-bar .grid.h-10.w-10.place-items-center {
+  background: var(--dw-surface2) !important;
+  color: var(--dw-accent) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+/* White nav buttons (like View Demo on landing) become surface2 with light text */
+html[data-theme='dark'] [data-app-page] nav [class*="bg-white"]:not([data-theme-exempt] *) {
+  background: var(--dw-surface) !important;
+  color: var(--dw-text) !important;
+  border-color: var(--dw-border) !important;
+}
+html[data-theme='dark'] [data-app-page] nav [class*="bg-white"]:hover {
+  background: var(--dw-accent) !important;
+  color: #0c0f15 !important;
 }
 
-html[data-theme='dark'] [data-app-page] [class*="bg-[#E8FF86]"] {
-  color: #111 !important;
+/* ---- Form inputs on dashboard / settings ---- */
+html[data-theme='dark'] [data-app-page] input:not([type]),
+html[data-theme='dark'] [data-app-page] input[type="text"],
+html[data-theme='dark'] [data-app-page] input[type="email"],
+html[data-theme='dark'] [data-app-page] input[type="password"],
+html[data-theme='dark'] [data-app-page] input[type="search"],
+html[data-theme='dark'] [data-app-page] input[type="url"],
+html[data-theme='dark'] [data-app-page] input[type="tel"],
+html[data-theme='dark'] [data-app-page] input[type="number"],
+html[data-theme='dark'] [data-app-page] textarea,
+html[data-theme='dark'] [data-app-page] select {
+  background: var(--dw-surface);
+  color: var(--dw-text);
+  border-color: var(--dw-border);
 }
+html[data-theme='dark'] [data-app-page] input::placeholder,
+html[data-theme='dark'] [data-app-page] textarea::placeholder { color: var(--dw-faint); }
 
-html[data-theme='dark'] [data-app-page] [class*="bg-[#E8FF86]"] [class~="text-black"],
-html[data-theme='dark'] [data-app-page] [class*="bg-gradient-to-r"][class~="text-black"] {
-  color: #111 !important;
+/* ---- Scrollbars ---- */
+html[data-theme='dark'] [data-app-page] *::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-theme='dark'] [data-app-page] *::-webkit-scrollbar-track { background: transparent; }
+html[data-theme='dark'] [data-app-page] *::-webkit-scrollbar-thumb {
+  background: var(--dw-border2);
+  border-radius: 8px;
+  border: 2px solid var(--dw-bg);
 }
+html[data-theme='dark'] [data-app-page] *::-webkit-scrollbar-thumb:hover { background: var(--dw-faint); }
 
-html[data-theme='dark'] [data-app-page] .logo-text {
-  color: #edf0f5;
-}
-
-html[data-theme='dark'] [data-app-page] .logo-text span {
-  color: #aab3c0;
-}
-
+/* ---- Footer ---- */
 html[data-theme='dark'] #site-footer {
-  color: #edf0f5;
-  background: #12161d;
-  border-color: #2b323d;
+  color: var(--dw-text);
+  background: var(--dw-bg);
+  border-color: var(--dw-border);
 }
-
 html[data-theme='dark'] #site-footer p,
-html[data-theme='dark'] #site-footer > div:last-child {
-  color: #aab3c0;
+html[data-theme='dark'] #site-footer > div:last-child,
+html[data-theme='dark'] #site-footer nav a {
+  color: var(--dw-muted);
+}
+html[data-theme='dark'] #site-footer nav a:hover {
+  color: var(--dw-bg);
+  background: var(--dw-accent);
 }
 
-html[data-theme='dark'] #site-footer nav a,
+/* ---- Theme toggle in dark mode ---- */
 html[data-theme='dark'] .site-theme-toggle {
-  color: #e7ebf1;
-  background: #1a1f28;
-  border-color: #343b47;
+  color: var(--dw-text);
+  background: var(--dw-surface);
+  border-color: var(--dw-border);
+  box-shadow: 0 10px 30px -12px rgba(0,0,0,0.8);
+}
+html[data-theme='dark'] .site-theme-toggle:hover {
+  color: #0c0f15;
+  background: var(--dw-accent);
+  border-color: var(--dw-accent);
 }
 
-html[data-theme='dark'] #site-footer nav a:hover,
-html[data-theme='dark'] .site-theme-toggle:hover {
-  color: #111;
-  background: #e8ff86;
-  border-color: #e8ff86;
+/* ---- Landing-page "LIVE" badge stays visible ---- */
+html[data-theme='dark'] [data-app-page] .bg-\[\#E8FF86\] {
+  color: #0c0f15 !important;
+}
+
+/* Selection */
+html[data-theme='dark'] [data-app-page]::selection,
+html[data-theme='dark'] [data-app-page] *::selection {
+  background: var(--dw-accent);
+  color: #0c0f15;
+}
+
+/* Premium glass collection cards */
+html[data-theme='dark'] [data-app-page] .glass-container { scrollbar-color: var(--dw-border2) transparent; }
+html[data-theme='dark'] [data-app-page] .glass-container::-webkit-scrollbar-thumb { background: var(--dw-border2); }
+html[data-theme='dark'] [data-app-page] .glass-container .glass {
+  background: rgba(20,25,35,0.88) !important;
+  border-color: rgba(255,255,255,0.08) !important;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.05) inset !important;
+}
+html[data-theme='dark'] [data-app-page] .glass-container .glass:hover,
+html[data-theme='dark'] [data-app-page] .glass-container .glass:focus-visible {
+  background: var(--dw-surface2) !important;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(232,255,134,0.35) !important;
+}
+html[data-theme='dark'] [data-app-page] .glass-container .glass::after { display: none !important; }
+html[data-theme='dark'] [data-app-page] .glass-lock-overlay .dw-lock { background: var(--dw-accent) !important; }
+html[data-theme='dark'] [data-app-page] .glass-lock-overlay .dw-lock svg { color: var(--dw-bg) !important; }
+
+/* dw-spot-card hover glow in dark */
+html[data-theme='dark'] [data-app-page] .dw-spot-card:hover {
+  border-color: rgba(232,255,134,0.28) !important;
+  box-shadow: 0 18px 40px -20px rgba(0,0,0,0.75) !important;
+}
+html[data-theme='dark'] [data-app-page] .dw-spot-card::before {
+  background: radial-gradient(340px circle at var(--px,50%) var(--py,50%), rgba(232,255,134,0.12), transparent 65%) !important;
+}
+
+/* Dashboard: keep the black sidebar darker than the page (bg hierarchy),
+   and retint its inner plan card so it doesn't sit at the exact same shade. */
+html[data-theme='dark'] [data-app-page] aside.bg-\[\#0A0A0A\] {
+  background: var(--dw-bg) !important;
+}
+html[data-theme='dark'] [data-app-page] aside .bg-\[\#18181B\] {
+  background: #10141c !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+/* Mobile header in dashboard */
+html[data-theme='dark'] [data-app-page] .bg-white\/80.backdrop-blur {
+  background: rgba(12,15,21,0.78) !important;
+  border-color: var(--dw-border) !important;
+  color: var(--dw-text) !important;
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  backdrop-filter: saturate(140%) blur(14px);
+}
+html[data-theme='dark'] [data-app-page] .bg-white\/80.backdrop-blur * { color: inherit; }
+
+/* Mobile dock nav at bottom (if it exists) */
+html[data-theme='dark'] [data-app-page] nav .bg-white\/90,
+html[data-theme='dark'] [data-app-page] nav .bg-white\/95 {
+  background: rgba(20,25,35,0.85) !important;
+  border-color: var(--dw-border) !important;
+}
+
+/* Payment-history list rows that are bg-[#FAFAF9] inside cards: tint slightly */
+html[data-theme='dark'] [data-app-page] [class*="bg-[#FAFAF9]"].flex.items-center.justify-between {
+  background: var(--dw-surface2) !important;
+}
+
+/* Landing-page sticky header uses inline-style rgba(248,247,245,0.84); force it dark */
+html[data-theme='dark'] [data-app-page] header[style*="rgba(248,247,245"] {
+  background: rgba(12,15,21,0.78) !important;
+  -webkit-backdrop-filter: saturate(140%) blur(18px);
+  backdrop-filter: saturate(140%) blur(18px);
+  border-color: var(--dw-border) !important;
 }
 
 /* Shared, pointer-driven depth effect for key cards on marketing pages. */

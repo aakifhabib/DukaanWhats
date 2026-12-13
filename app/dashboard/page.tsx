@@ -306,6 +306,7 @@ function ActualThemeMock({ theme }: { theme: any }) {
   const profile = { id: 'preview', business_name: catalog.name, store_slug: 'preview-store', whatsapp_number: '923001234567', store_theme: theme.id, current_plan: theme.tier === 'basic' ? 'basic' : 'advanced', store_growth_ready: false, delivery_enabled: false, pickup_enabled: true }
   return (
     <StoreLocaleProvider initialLanguage="en">
+      <div data-theme-exempt>
       <BasicTheme
         profile={profile}
         products={products}
@@ -321,6 +322,7 @@ function ActualThemeMock({ theme }: { theme: any }) {
         track={async () => {}}
         previewMode
       />
+      </div>
     </StoreLocaleProvider>
   )
 }
