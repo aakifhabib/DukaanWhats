@@ -13,6 +13,30 @@ const primaryImage = (p: Partial<Product> & { image_url?: string; image_urls?: s
   return ''
 }
 
+/** Parse #rgb / #rrggbb into [r,g,b] in 0..255. */
+const parseHex = (hex: string): [number, number, number] => {
+  const h = hex.replace('#', '').trim()
+  if (h.length === 3) return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)]
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]
+}
+/** sRGB luminance 0..1 (per WCAG). Dark if < 0.45. */
+const luminance = (hex: string) => {
+  const [r, g, b] = parseHex(hex).map(v => {
+    const c = v / 255
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+const mix = (hex: string, other: string, ratio: number) => {
+  const a = parseHex(hex), b = parseHex(other)
+  const c = a.map((v, i) => Math.round(v * (1 - ratio) + b[i] * ratio))
+  return `#${c.map(v => v.toString(16).padStart(2, '0')).join('')}`
+}
+const withAlpha = (hex: string, a: number) => {
+  const [r, g, b] = parseHex(hex)
+  return `rgba(${r},${g},${b},${a})`
+}
+
 export function StandardTheme({
   profile, products, cart, onAdd, onOpen, onRemove, setShowCart, showCart,
   selectedProduct, setSelectedProduct, onCheckout, track, previewMode = false,
@@ -34,6 +58,41 @@ export function StandardTheme({
   const { t } = useStoreLocale()
   const theme = getTheme(profile?.store_theme) || getTheme('clothing-noor')
   const colors = theme.colors
+  const dark = luminance(colors.bg) < 0.45
+  // Derived palette: subtle elevations and glows tuned to dark/light.
+  const surface = {
+    cardElevated: dark ? mix(colors.card, colors.bg, 0.35) : colors.card,
+    cardHover: dark ? mix(colors.card, colors.text, 0.06) : mix(colors.card, colors.text, 0.02),
+    softBorder: dark ? withAlpha(colors.text, 0.09) : colors.border,
+    hairline: dark ? withAlpha(colors.text, 0.06) : withAlpha(colors.text, 0.06),
+    headerBg: dark ? withAlpha(colors.bg, 0.72) : `${colors.bg}e8`,
+    heroGlow: dark ? withAlpha(colors.accent, 0.35) : withAlpha(colors.accent, 0.2),
+    heroGlow2: dark ? withAlpha(colors.accent, 0.18) : withAlpha(colors.accent, 0.1),
+    chipBg: dark ? withAlpha(colors.text, 0.06) : colors.card,
+    chipActiveBg: colors.text,
+    badgeBg: dark ? colors.accent : colors.accent,
+    badgeText: dark ? '#0A0A0A' : colors.text,
+    inputBg: dark ? withAlpha(colors.text, 0.04) : 'transparent',
+    inputBorder: dark ? withAlpha(colors.text, 0.1) : colors.border,
+    placeholderFog: dark ? withAlpha(colors.text, 0.35) : withAlpha(colors.text, 0.4),
+    imageFallback: dark ? withAlpha(colors.text, 0.08) : withAlpha(colors.text, 0.05),
+    cardShadow: dark
+      ? '0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 30px -12px rgba(0,0,0,0.7)'
+      : '0 1px 0 rgba(255,255,255,0.6) inset, 0 6px 18px -10px rgba(0,0,0,0.12)',
+    cardShadowHover: dark
+      ? '0 1px 0 rgba(255,255,255,0.06) inset, 0 22px 44px -16px rgba(0,0,0,0.85), 0 0 0 1px ' + withAlpha(colors.accent, 0.25)
+      : '0 1px 0 rgba(255,255,255,0.7) inset, 0 16px 32px -14px rgba(0,0,0,0.2)',
+    heroScrim: dark
+      ? 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0) 75%)'
+      : 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.25) 45%, rgba(0,0,0,0) 75%)',
+    modalBackdrop: dark ? 'rgba(0,0,0,0.75)' : 'rgba(0,0,0,0.55)',
+    toastBg: dark ? colors.card : colors.text,
+    toastText: dark ? colors.text : colors.bg,
+    toastBorder: dark ? withAlpha(colors.accent, 0.35) : 'transparent',
+    dotPattern: dark
+      ? `radial-gradient(circle at 1px 1px, ${withAlpha(colors.text, 0.06)} 1px, transparent 0)`
+      : `radial-gradient(circle at 1px 1px, ${withAlpha(colors.text, 0.06)} 1px, transparent 0)`,
+  }
   const [query, setQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
   const [sort, setSort] = useState('featured')
@@ -107,12 +166,12 @@ export function StandardTheme({
   const onSale = (p: Product) => Boolean(p.original_price && p.original_price > p.price)
 
   return (
-    <div className="min-h-screen antialiased" style={{ background: colors.bg, color: colors.text }}>
+    <div className="min-h-screen antialiased" style={{ background: colors.bg, backgroundImage: surface.dotPattern, backgroundSize: "28px 28px", color: colors.text }}>
       {/* Top accent bar */}
-      <div className="h-[3px]" style={{ background: colors.accent }} />
+      <div className={dark ? "h-[3px] shadow-[0_0_18px_rgba(0,0,0,0.4)]" : "h-[3px]"} style={{ background: `linear-gradient(90deg, ${colors.accent}, ${withAlpha(colors.accent,0.7)}, ${colors.accent})` }} />
 
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b backdrop-blur-xl" style={{ background: `${colors.bg}e8`, borderColor: colors.border }}>
+      <header className="sticky top-0 z-40 border-b backdrop-blur-xl" style={{ background: surface.headerBg, borderColor: surface.softBorder }}>
         <div className={`mx-auto flex ${previewMode ? 'h-11' : 'h-16'} max-w-6xl items-center justify-between gap-3 px-4 sm:px-6`}>
           <a href="#top" className="flex min-w-0 items-center gap-3">
             <span
@@ -128,7 +187,7 @@ export function StandardTheme({
                 href={`https://instagram.com/${instagramHandle}`}
                 target="_blank" rel="noreferrer"
                 className="hidden h-9 items-center gap-1.5 rounded-full border px-3.5 text-[11px] font-semibold transition hover:-translate-y-0.5 sm:inline-flex"
-                style={{ borderColor: colors.border }}
+                style={{ borderColor: surface.softBorder }}
               >
                 Instagram <span aria-hidden>↗</span>
               </a>
@@ -137,13 +196,13 @@ export function StandardTheme({
               type="button"
               onClick={() => setShowCart(true)}
               className="inline-flex h-9 items-center gap-2 rounded-full pl-4 pr-1.5 text-[11px] font-bold transition hover:-translate-y-0.5"
-              style={{ background: colors.text, color: colors.bg }}
+              style={{ background: colors.text, color: colors.bg, boxShadow: dark ? `0 6px 18px -6px ${withAlpha(colors.text,0.4)}` : "none" }}
               aria-label={`Open bag, ${cartCount} items`}
             >
               {t('bag')}
               <span
                 className="grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[10px] font-bold"
-                style={{ background: colors.accent, color: colors.text }}
+                style={{ background: colors.accent, color: surface.badgeText, boxShadow: dark ? `0 0 10px ${withAlpha(colors.accent,0.45)}` : "none" }}
               >{cartCount}</span>
             </button>
           </div>
@@ -155,20 +214,20 @@ export function StandardTheme({
         {!previewMode && (
           <section className="relative overflow-hidden pt-10 sm:pt-14 lg:pt-16">
             <div
-              className="pointer-events-none absolute -right-24 -top-16 h-72 w-72 rounded-full opacity-20 blur-3xl sm:h-96 sm:w-96"
-              style={{ background: colors.accent }}
+              className="pointer-events-none absolute -right-24 -top-16 h-72 w-72 rounded-full blur-3xl sm:h-96 sm:w-96"
+              style={{ background: colors.accent, opacity: dark ? 0.45 : 0.2 }}
             />
             <div
-              className="pointer-events-none absolute -left-16 bottom-0 h-56 w-56 rounded-full opacity-10 blur-3xl"
-              style={{ background: colors.accent }}
+              className="pointer-events-none absolute -left-16 bottom-0 h-56 w-56 rounded-full blur-3xl"
+              style={{ background: colors.accent, opacity: dark ? 0.3 : 0.1 }}
             />
             <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr,0.9fr]">
               <div>
                 <div
                   className="mb-5 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em]"
-                  style={{ borderColor: colors.border, background: colors.card }}
+                  style={{ borderColor: surface.softBorder, background: surface.chipBg }}
                 >
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: colors.accent }} />
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: colors.accent, boxShadow: dark ? `0 0 10px ${colors.accent}` : "none" }} />
                   {products.length} new items
                 </div>
                 <h1 className="text-[40px] font-black leading-[0.95] tracking-[-0.06em] sm:text-[56px] lg:text-[68px]">
@@ -182,7 +241,7 @@ export function StandardTheme({
                   <a
                     href="#collection"
                     className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-[13px] font-bold transition hover:-translate-y-0.5"
-                    style={{ background: colors.text, color: colors.bg }}
+                    style={{ background: colors.text, color: colors.bg, boxShadow: dark ? `0 10px 30px -8px ${withAlpha(colors.text,0.5)}` : "none" }}
                   >
                     {t('browse')} <span aria-hidden>↓</span>
                   </a>
@@ -191,7 +250,7 @@ export function StandardTheme({
                       href={`https://wa.me/${whatsappNumber}`}
                       target="_blank" rel="noreferrer"
                       className="inline-flex h-11 items-center gap-2 rounded-full border px-5 text-[13px] font-semibold transition hover:-translate-y-0.5"
-                      style={{ borderColor: colors.border }}
+                      style={{ borderColor: surface.softBorder }}
                     >
                       Chat on WhatsApp
                     </a>
@@ -209,15 +268,15 @@ export function StandardTheme({
                 <button
                   type="button"
                   onClick={() => onOpen(featured)}
-                  className="group relative block aspect-[4/5] w-full max-w-md overflow-hidden rounded-[28px] text-left shadow-xl transition duration-500 hover:-translate-y-1 hover:shadow-2xl lg:ml-auto"
-                  style={{ background: colors.card }}
+                  className="group relative block aspect-[4/5] w-full max-w-md overflow-hidden rounded-[28px] text-left transition duration-500 hover:-translate-y-1 lg:ml-auto"
+                  style={{ background: surface.cardElevated, boxShadow: dark ? "0 30px 60px -20px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.06)" : "0 18px 40px -16px rgba(0,0,0,0.25)" }}
                 >
                   <img
                     src={primaryImage(featured)}
                     alt={featured.name}
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
                   />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-5 text-white">
+                  <div className="absolute inset-x-0 bottom-0 p-5 text-white" style={{ background: surface.heroScrim }}>
                     <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-80">
                       {featured.category || t('collection')}
                     </div>
@@ -228,7 +287,7 @@ export function StandardTheme({
                       </div>
                       <span
                         className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg font-bold transition group-hover:scale-110"
-                        style={{ background: colors.accent, color: colors.text }}
+                        style={{ background: colors.accent, color: surface.badgeText, boxShadow: dark ? `0 0 16px ${withAlpha(colors.accent,0.5)}` : "none" }}
                         aria-hidden
                       >+</span>
                     </div>
@@ -241,7 +300,7 @@ export function StandardTheme({
 
         {/* Toolbar */}
         <section id="collection" className={`scroll-mt-24 ${previewMode ? 'mt-3' : 'mt-12 sm:mt-16'}`}>
-          <div className={`flex flex-col gap-4 ${previewMode ? 'py-2' : 'border-y py-5'} sm:flex-row sm:items-center sm:justify-between`} style={{ borderColor: colors.border }}>
+          <div className={`flex flex-col gap-4 ${previewMode ? 'py-2' : 'border-y py-5'} sm:flex-row sm:items-center sm:justify-between`} style={{ borderColor: surface.softBorder }}>
             <div>
               <h2 className={`${previewMode ? 'text-lg' : 'text-xl sm:text-2xl'} font-black tracking-[-0.04em]`}>{t('products')}</h2>
               <p className="mt-0.5 text-xs opacity-55">{filtered.length} {filtered.length === 1 ? 'item' : 'items'}</p>
@@ -251,14 +310,14 @@ export function StandardTheme({
               <input
                 id="std-search" value={query} onChange={e => setQuery(e.target.value)}
                 placeholder={t('search')}
-                className="h-10 w-full rounded-full border bg-transparent px-4 text-[13px] outline-none transition focus:ring-2 sm:w-56"
-                style={{ borderColor: colors.border, ['--tw-ring-color' as any]: colors.accent }}
+                className="h-10 w-full rounded-full border px-4 text-[13px] outline-none transition focus:ring-2 sm:w-56"
+                style={{ borderColor: surface.inputBorder, background: surface.inputBg, color: colors.text, ['--tw-ring-color' as any]: colors.accent, ['::placeholder' as any]: { color: surface.placeholderFog } }}
               />
               <label className="sr-only" htmlFor="std-sort">Sort</label>
               <select
                 id="std-sort" value={sort} onChange={e => setSort(e.target.value)}
-                className="h-10 rounded-full border bg-transparent px-4 text-[13px] outline-none"
-                style={{ borderColor: colors.border, color: colors.text }}
+                className="h-10 rounded-full border px-4 text-[13px] outline-none"
+                style={{ borderColor: surface.inputBorder, background: surface.inputBg, color: colors.text }}
               >
                 <option value="featured">{t('featured')}</option>
                 <option value="newest">{t('newest')}</option>
@@ -278,9 +337,10 @@ export function StandardTheme({
                     key={cat} type="button" onClick={() => setActiveCategory(cat)} aria-pressed={active}
                     className="shrink-0 rounded-full px-4 py-2 text-[11px] font-bold tracking-wide transition"
                     style={{
-                      border: `1px solid ${active ? colors.text : colors.border}`,
-                      background: active ? colors.text : 'transparent',
-                      color: active ? colors.bg : colors.text,
+                      border: `1px solid ${active ? colors.accent : surface.softBorder}`,
+                      background: active ? colors.accent : surface.chipBg,
+                      color: active ? (dark ? '#0A0A0A' : colors.text) : colors.text,
+                      boxShadow: active ? (dark ? `0 0 16px ${withAlpha(colors.accent,0.45)}` : 'none') : 'none',
                     }}
                   >{cat}</button>
                 )
@@ -297,11 +357,13 @@ export function StandardTheme({
                   <article key={product.id} className="group min-w-0">
                     <button
                       type="button" onClick={() => onOpen(product)}
-                      className="relative block w-full overflow-hidden rounded-2xl text-left shadow-sm transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lg"
-                      style={{ background: colors.card }}
+                      className="relative block w-full overflow-hidden rounded-2xl text-left transition duration-300 group-hover:-translate-y-1"
+                      style={{ background: surface.cardElevated, boxShadow: surface.cardShadow }}
+                      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.boxShadow = surface.cardShadowHover; (e.currentTarget as HTMLElement).style.background = surface.cardHover; }}
+                      onMouseLeave={e => { (e.currentTarget as HTMLElement).style.boxShadow = surface.cardShadow; (e.currentTarget as HTMLElement).style.background = surface.cardElevated; }}
                       aria-label={`View ${product.name}`}
                     >
-                      <div className="aspect-[4/5] overflow-hidden bg-black/5">
+                      <div className="aspect-[4/5] overflow-hidden" style={{ background: dark ? '#000' : surface.imageFallback }}>
                         {primaryImage(product) ? (
                           <img
                             src={primaryImage(product)} alt={product.name}
@@ -314,10 +376,10 @@ export function StandardTheme({
                       </div>
                       {onSale(product) && (
                         <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em]"
-                              style={{ background: colors.accent, color: colors.text }}>{t('sale')}</span>
+                              style={{ background: colors.accent, color: surface.badgeText, boxShadow: dark ? `0 0 12px ${withAlpha(colors.accent,0.55)}` : 'none' }}>{t('sale')}</span>
                       )}
                       {sold && (
-                        <span className="absolute inset-0 grid place-items-center bg-black/55 text-[10px] font-bold uppercase tracking-[0.22em] text-white">
+                        <span className="absolute inset-0 grid place-items-center text-[10px] font-bold uppercase tracking-[0.22em] text-white" style={{ background: dark ? 'rgba(0,0,0,0.75)' : 'rgba(0,0,0,0.55)' }}>
                           {t('soldOut')}
                         </span>
                       )}
@@ -340,7 +402,7 @@ export function StandardTheme({
                         onClick={() => ((product.sizes?.length ?? 0) > 0 || (product.colors?.length ?? 0) > 0) ? onOpen(product) : addToCart(product)}
                         disabled={sold}
                         className="mt-3 h-9 w-full rounded-xl border text-[11px] font-bold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
-                        style={{ borderColor: colors.border }}
+                        style={{ borderColor: surface.softBorder }}
                       >
                         {sold ? t('soldOut') : `${t('addToBag')} +`}
                       </button>
@@ -350,7 +412,7 @@ export function StandardTheme({
               })}
             </div>
           ) : (
-            <div className="my-10 rounded-3xl border px-5 py-16 text-center" style={{ borderColor: colors.border }}>
+            <div className="my-10 rounded-3xl border px-5 py-16 text-center" style={{ borderColor: surface.softBorder }}>
               <div className="text-xl font-black tracking-tight">{products.length ? t('noMatches') : t('comingSoon')}</div>
               <p className="mt-2 text-sm opacity-60">{products.length ? t('tryDifferent') : 'Check back soon for new drops.'}</p>
               {products.length > 0 && (
@@ -363,7 +425,7 @@ export function StandardTheme({
       </main>
 
       {/* Footer */}
-      <footer className="mt-10 border-t" style={{ borderColor: colors.border }}>
+      <footer className="mt-10 border-t" style={{ borderColor: surface.softBorder }}>
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-8 text-center sm:flex-row sm:justify-between sm:text-left sm:px-6">
           <div className="flex items-center gap-2 text-xs font-semibold opacity-70">
             <span className="grid h-7 w-7 place-items-center rounded-lg text-[11px] font-black" style={{ background: colors.text, color: colors.bg }}>{initial}</span>
@@ -379,7 +441,7 @@ export function StandardTheme({
       {notice && (
         <div role="status"
              className="fixed bottom-6 left-1/2 z-[105] -translate-x-1/2 rounded-full px-5 py-2.5 text-[11px] font-semibold text-white shadow-2xl"
-             style={{ background: colors.text }}>
+             style={{ background: surface.toastBg, color: surface.toastText, border: dark ? `1px solid ${surface.toastBorder}` : 'none', boxShadow: dark ? '0 20px 40px -12px rgba(0,0,0,0.7)' : '0 16px 32px rgba(0,0,0,0.18)' }}>
           {notice}
         </div>
       )}
@@ -388,13 +450,14 @@ export function StandardTheme({
       {selectedProduct && (
         <div className="fixed inset-0 z-[95] grid place-items-center overflow-y-auto bg-black/55 p-3 backdrop-blur-sm sm:p-6"
              role="dialog" aria-modal="true" aria-label={`${selectedProduct.name} details`}
+             style={{ background: surface.modalBackdrop }}
              onMouseDown={e => { if (e.target === e.currentTarget) setSelectedProduct(null) }}>
-          <div className="relative my-auto w-full max-w-3xl overflow-hidden rounded-3xl shadow-2xl md:grid md:grid-cols-2"
-               style={{ background: colors.bg, color: colors.text }}>
+          <div className="relative my-auto w-full max-w-3xl overflow-hidden rounded-3xl md:grid md:grid-cols-2"
+               style={{ background: colors.bg, color: colors.text, boxShadow: dark ? '0 40px 80px -20px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.06)' : '0 30px 60px -12px rgba(0,0,0,0.25)' }}>
             <button type="button" onClick={() => setSelectedProduct(null)}
-                    className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-black/60 text-lg text-white transition hover:bg-black/80"
+                    className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full text-lg text-white transition hover:opacity-80" style={{ background: dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.6)" }}
                     aria-label="Close">×</button>
-            <div className="aspect-[4/3] bg-black/5 md:aspect-auto md:min-h-[460px]">
+            <div className="aspect-[4/3] md:aspect-auto md:min-h-[460px]" style={{ background: dark ? "#000" : "rgba(0,0,0,0.04)" }}>
               {primaryImage(selectedProduct) && <img src={primaryImage(selectedProduct)} alt={selectedProduct.name} className="h-full w-full object-cover" />}
             </div>
             <div className="flex flex-col p-6 sm:p-7">
@@ -415,7 +478,7 @@ export function StandardTheme({
                       return (
                         <button key={size} type="button" aria-pressed={a} onClick={() => setSelectedSize(size)}
                                 className="min-w-[44px] rounded-lg border px-3 py-2 text-xs font-semibold transition"
-                                style={{ borderColor: a ? colors.text : colors.border, background: a ? colors.text : 'transparent', color: a ? colors.bg : colors.text }}>
+                                style={{ borderColor: a ? colors.accent : surface.softBorder, background: a ? colors.accent : 'transparent', color: a ? (dark ? '#0A0A0A' : colors.text) : colors.text, boxShadow: a ? (dark ? `0 0 14px ${withAlpha(colors.accent,0.5)}` : 'none') : 'none' }}>
                           {size}
                         </button>
                       )
@@ -432,7 +495,7 @@ export function StandardTheme({
                       return (
                         <button key={color} type="button" aria-pressed={a} onClick={() => setSelectedColor(color)}
                                 className="rounded-full border px-3 py-1.5 text-xs font-semibold transition"
-                                style={{ borderColor: a ? colors.text : colors.border, background: a ? colors.text : 'transparent', color: a ? colors.bg : colors.text }}>
+                                style={{ borderColor: a ? colors.accent : surface.softBorder, background: a ? colors.accent : 'transparent', color: a ? (dark ? '#0A0A0A' : colors.text) : colors.text, boxShadow: a ? (dark ? `0 0 14px ${withAlpha(colors.accent,0.5)}` : 'none') : 'none' }}>
                           {color}
                         </button>
                       )
@@ -446,12 +509,12 @@ export function StandardTheme({
                         disabled={selectedProduct.stock === 0 || Boolean((selectedProduct.sizes?.length ?? 0) > 0 && !selectedSize) || Boolean((selectedProduct.colors?.length ?? 0) > 0 && !selectedColor)}
                         onClick={() => addToCart(selectedProduct, selectedSize, selectedColor)}
                         className="h-12 w-full rounded-xl text-sm font-bold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
-                        style={{ background: colors.text, color: colors.bg }}>
+                        style={{ background: colors.text, color: colors.bg, boxShadow: dark ? `0 10px 28px -10px ${withAlpha(colors.text,0.55)}` : "none" }}>
                   {selectedProduct.stock === 0 ? t('soldOut') : `${t('addToBag')} +`}
                 </button>
                 <button type="button" onClick={() => setSelectedProduct(null)}
                         className="mt-2 h-11 w-full rounded-xl border text-sm font-semibold transition hover:opacity-80"
-                        style={{ borderColor: colors.border }}>{t('keepBrowsing')}</button>
+                        style={{ borderColor: surface.softBorder }}>{t('keepBrowsing')}</button>
               </div>
             </div>
           </div>
@@ -461,26 +524,26 @@ export function StandardTheme({
       {/* Cart drawer */}
       {showCart && (
         <div className="fixed inset-0 z-[100] flex justify-end" role="dialog" aria-modal="true" aria-label={t('shoppingBag')}>
-          <button type="button" className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={() => setShowCart(false)} aria-label="Close bag" />
-          <div className="relative flex h-full w-full max-w-md flex-col shadow-2xl" style={{ background: colors.bg, color: colors.text }}>
-            <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: colors.border }}>
+          <button type="button" className="absolute inset-0 backdrop-blur-[2px]" onClick={() => setShowCart(false)} aria-label="Close bag" style={{ background: dark ? 'rgba(0,0,0,0.7)' : 'rgba(0,0,0,0.45)' }} />
+          <div className="relative flex h-full w-full max-w-md flex-col" style={{ background: colors.bg, color: colors.text, boxShadow: dark ? '-20px 0 60px -10px rgba(0,0,0,0.9)' : '-12px 0 40px -10px rgba(0,0,0,0.2)' }}>
+            <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: surface.softBorder }}>
               <div>
                 <div className="text-[10px] font-bold uppercase tracking-[0.2em] opacity-55">Your selection</div>
                 <h2 className="mt-1 text-lg font-black">{t('shoppingBag')} <span className="text-xs font-semibold opacity-50">({cartCount})</span></h2>
               </div>
               <button type="button" onClick={() => setShowCart(false)}
                       className="grid h-9 w-9 place-items-center rounded-full border text-lg transition hover:opacity-70"
-                      style={{ borderColor: colors.border }} aria-label="Close">×</button>
+                      style={{ borderColor: surface.softBorder }} aria-label="Close">×</button>
             </div>
 
             {cartCount ? (
               <>
                 <div className="flex-1 overflow-y-auto px-5 py-3">
                   {cart.map((item, index) => (
-                    <div key={`${item.id}-${index}`} className="flex gap-3 border-b py-4" style={{ borderColor: colors.border }}>
+                    <div key={`${item.id}-${index}`} className="flex gap-3 border-b py-4" style={{ borderColor: surface.softBorder }}>
                       {primaryImage(item)
                         ? <img src={primaryImage(item)} alt="" className="h-20 w-16 rounded-xl object-cover" />
-                        : <div className="h-20 w-16 rounded-xl" style={{ background: colors.card }} />}
+                        : <div className="h-20 w-16 rounded-xl" style={{ background: surface.imageFallback }} />}
                       <div className="flex min-w-0 flex-1 flex-col">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -500,7 +563,7 @@ export function StandardTheme({
                   ))}
                 </div>
 
-                <div className="border-t px-5 py-5" style={{ borderColor: colors.border }}>
+                <div className="border-t px-5 py-5" style={{ borderColor: surface.softBorder }}>
                   <div className="flex justify-between text-[13px]">
                     <span className="opacity-60">{t('subtotal')}</span>
                     <strong>{money(total)}</strong>
@@ -515,7 +578,7 @@ export function StandardTheme({
                     onClick={supportsOnlineCheckout ? onCheckout : whatsappCheckout}
                     disabled={!whatsappNumber}
                     className="mt-4 h-12 w-full rounded-xl text-[13px] font-bold transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
-                    style={{ background: colors.text, color: colors.bg }}
+                    style={{ background: colors.text, color: colors.bg, boxShadow: dark ? `0 10px 30px -10px ${withAlpha(colors.text,0.55)}` : "none" }}
                   >
                     {whatsappNumber
                       ? (supportsOnlineCheckout ? `${t('continueWhatsApp')} ↗` : `Send on WhatsApp ↗`)
@@ -525,12 +588,12 @@ export function StandardTheme({
               </>
             ) : (
               <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">
-                <div className="grid h-14 w-14 place-items-center rounded-full text-2xl" style={{ background: colors.card }}>✦</div>
+                <div className="grid h-14 w-14 place-items-center rounded-full text-2xl" style={{ background: surface.chipBg, boxShadow: dark ? "inset 0 0 0 1px rgba(255,255,255,0.06)" : "none" }}>✦</div>
                 <div className="mt-4 text-lg font-black">{t('emptyBag')}</div>
                 <p className="mt-2 text-sm opacity-60">Add something lovely from the collection.</p>
                 <button type="button" onClick={() => setShowCart(false)}
                         className="mt-5 h-10 rounded-full px-5 text-xs font-bold transition hover:-translate-y-0.5"
-                        style={{ background: colors.text, color: colors.bg }}>{t('exploreProducts')}</button>
+                        style={{ background: colors.text, color: colors.bg, boxShadow: dark ? `0 8px 22px -8px ${withAlpha(colors.text,0.5)}` : "none" }}>{t('exploreProducts')}</button>
               </div>
             )}
           </div>
