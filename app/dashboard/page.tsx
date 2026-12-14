@@ -266,6 +266,43 @@ function MiniStorefront({ theme }: { theme: any }) {
     )
   }
 
+  if (id === 'vert-slide') {
+    return (
+      <div className="h-full w-full flex flex-col overflow-hidden bg-[#FAF8F4] text-[#161616]">
+        <div className="bg-[#161616] text-white py-1 overflow-hidden">
+          <div className="flex whitespace-nowrap gap-4 text-[4px] font-bold tracking-[0.2em] animate-[marquee_12s_linear_infinite]"><span>NEW ARRIVALS ● FREE SHIPPING ● CASH ON DELIVERY ● </span><span>NEW ARRIVALS ● FREE SHIPPING ● CASH ON DELIVERY ● </span></div>
+        </div>
+        <div className="flex items-center justify-between border-b border-[#E8E4DC] px-2 py-1.5 text-[6px] font-bold"><span>VERTEX</span><span className="flex gap-1.5"><span>♡</span><span>BAG (0)</span></span></div>
+        <div className="flex-1 relative flex items-center justify-center p-3">
+          {/* pastel card with vertical tab visible on left */}
+          <div className="relative w-[70%] h-[82%] rounded-2xl overflow-hidden" style={{ background: 'linear-gradient(160deg,#ffcdb9,#FFE8DF)' }}>
+            <div className="absolute top-0 left-0 w-[18%] h-full bg-[#161616] text-white flex items-center justify-center" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
+              <span className="text-[4.5px] font-bold tracking-[0.15em]">COTTON TEE</span>
+            </div>
+            <div className="absolute top-1.5 right-1.5 w-3 h-3 rounded-full bg-white/70 grid place-items-center text-[6px]">♡</div>
+            <div className="absolute inset-0 flex items-center justify-center pl-[18%]"><img src={img1} alt="" className="w-[70%] object-contain rotate-[22deg] drop-shadow-[0_8px_10px_rgba(22,22,22,0.18)]" /></div>
+            <div className="absolute bottom-2 left-[18%] right-2 flex items-center justify-between pl-2">
+              <div><div className="text-[6px] font-bold">Rs. 2,490</div><div className="text-[3.5px] uppercase tracking-[.16em] opacity-60">Tops</div></div>
+              <div className="h-3 px-1.5 rounded-full bg-[#161616] text-white text-[4px] font-bold grid place-items-center">Add +</div>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-1 p-1.5">
+          {[
+            { bg: 'linear-gradient(160deg,#c7ecf7,#E3F8FF)', text: '#0b3a4a' },
+            { bg: 'linear-gradient(160deg,#c9dbb3,#E7F0DE)', text: '#334d1f' },
+            { bg: 'linear-gradient(160deg,#ddc3ed,#F0E3F7)', text: '#4a2569' },
+          ].map((v,i)=>(
+            <div key={i} className="relative aspect-square rounded-xl overflow-hidden" style={{ background: v.bg }}>
+              <div className="absolute top-1 left-0 w-[18%] h-full bg-[#161616]/90" />
+              <div className="absolute inset-0 flex items-center justify-center pl-[18%]"><img src={[img2,img3,img1][i]} alt="" className="w-[65%] object-contain rotate-[20deg]" /></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="h-full w-full flex flex-col overflow-hidden" style={{ background: bg }}>
       <div className="h-2 w-full" style={{ background: accent }} />
@@ -651,7 +688,7 @@ export default function Dashboard() {
   const plans: PlanDef[] = [
     { id: 'basic', name: 'Basic', monthly: 0, yearlyMonthly: 0, yearlyTotal: 0, products: 5, imagesPerProduct: 1, advancedAllowed: 3, premiumAllowed: 0, stores: 1, features: ['5 Products', '1 Image / product', 'All 3 Basic Themes', '3 of 8 Advanced Themes', 'COD Only', 'Watermark'] },
     { id: 'advanced', name: 'Advanced', monthly: 899, yearlyMonthly: 699, yearlyTotal: 8388, products: 25, imagesPerProduct: 5, advancedAllowed: 8, premiumAllowed: 0, stores: 3, features: ['25 Products', '5 Images / product', 'All 3 Basic Themes', 'All 8 Advanced Themes', 'Premium themes locked', 'Orders Dashboard', 'Delivery areas, fees, pickup & COD'] },
-    { id: 'premium', name: 'Premium', monthly: 2999, yearlyMonthly: 2499, yearlyTotal: 29988, products: 999999, imagesPerProduct: 999999, advancedAllowed: 'all', premiumAllowed: 'all', stores: 999999, features: ['Unlimited Products', 'Unlimited Images', 'Every Theme (3 Basic + 8 Advanced + 11 Premium)', 'No Watermark', 'Live Analytics', 'Orders Dashboard + delivery settings'] },
+    { id: 'premium', name: 'Premium', monthly: 2999, yearlyMonthly: 2499, yearlyTotal: 29988, products: 999999, imagesPerProduct: 999999, advancedAllowed: 'all', premiumAllowed: 'all', stores: 999999, features: ['Unlimited Products', 'Unlimited Images', 'Every Theme (3 Basic + 8 Advanced + 12 Premium)', 'No Watermark', 'Live Analytics', 'Orders Dashboard + delivery settings'] },
   ]
 
   const storeGrowthReady = Boolean(profile && Object.prototype.hasOwnProperty.call(profile, 'store_language'))
@@ -811,7 +848,7 @@ Upgrade to unlock all 8 Advanced themes.`)
     } catch (error: any) {
       setErrorMsg(error?.message || 'Theme was selected but could not be saved. Use Save & publish to retry.')
     }
-    if (['spike-premium','shoe-app-premium','trenzo-luxury','sleek-beige','sleek-dark','sleek-editorial','saffron-table','atelier-bloom','mono-market','noir-gilt','kicks-3d'].includes(t.id)) {
+    if (['spike-premium','shoe-app-premium','trenzo-luxury','sleek-beige','sleek-dark','sleek-editorial','saffron-table','atelier-bloom','mono-market','noir-gilt','kicks-3d','vert-slide'].includes(t.id)) {
       setTimeout(()=> {
         document.getElementById('premium-editor-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }, 150)

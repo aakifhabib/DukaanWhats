@@ -19,7 +19,7 @@ import { useOptionalStoreLocale } from '@/lib/storeLocale'
    and the editor's field schema (so EVERYTHING in a theme is editable).
    ===================================================================== */
 
-type ThemeId = 'spike-premium' | 'shoe-app-premium' | 'trenzo-luxury' | 'sleek-beige' | 'sleek-dark' | 'sleek-editorial' | 'saffron-table' | 'atelier-bloom' | 'mono-market' | 'noir-gilt' | 'kicks-3d'
+type ThemeId = 'spike-premium' | 'shoe-app-premium' | 'trenzo-luxury' | 'sleek-beige' | 'sleek-dark' | 'sleek-editorial' | 'saffron-table' | 'atelier-bloom' | 'mono-market' | 'noir-gilt' | 'kicks-3d' | 'vert-slide'
 
 /* ----------------------------- product helpers ----------------------------- */
 function toList(v: any): string[] {
@@ -236,11 +236,16 @@ const EXTRA: Record<ThemeId, Section> = {
     t('watermarkSub', 'Smaller watermark word (bottom-right of card on hover)'),
     { key: 'features', label: 'Feature strip', type: 'list', max: 4, items: [{ key: 'title', label: 'Title' }, { key: 'desc', label: 'Description', multiline: true }] },
   ] },
+  'vert-slide': { id: 'slide', label: 'Collection notes', sub: 'Category kicker, edition line, and feature strip', fields: [
+    t('editionLabel', 'Edition kicker above the title (e.g. NEW SEASON / SS26)'),
+    t('verticalLabel', 'Label shown inside the vertical dark tab (e.g. SHOP)'),
+    { key: 'features', label: 'Feature strip under hero CTA', type: 'list', max: 4, items: [{ key: 'title', label: 'Title' }, { key: 'desc', label: 'Description', multiline: true }] },
+  ] },
 }
 
 export function buildSchema(themeId: string): Section[] {
   const id = (EXTRA[themeId as ThemeId] ? themeId : 'spike-premium') as ThemeId
-  const second = ['sleek-beige', 'sleek-editorial', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'noir-gilt', 'kicks-3d'].includes(id)
+  const second = ['sleek-beige', 'sleek-editorial', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'noir-gilt', 'kicks-3d', 'vert-slide'].includes(id)
   const hero: Section = { id: 'hero', label: 'Hero', sub: 'Headline, buttons and header image', fields: heroFields([], second) }
   return [BRAND, hero, EXTRA[id], HIGHLIGHTS, COLLECTION, PRODUCT, CART, SOCIALS, FOOTER]
 }
@@ -359,6 +364,15 @@ const DEFAULTS: Record<ThemeId, Record<string, any>> = {
     features: [{ title: '24H dispatch', desc: 'Every order ships within a day.' }, { title: 'Cash on delivery', desc: 'Pay when it arrives at your door.' }, { title: '7-day returns', desc: 'Not right? Send it back, no questions.' }],
     collectionTitle: 'The Drop', collectionSubtitle: 'Hover any card to see it lift off', brands: ['All', 'New', 'Hot', 'Sale'],
     footerAbout: 'Limited drops. Immersive previews. Delivered fast with cash on delivery.', showStats: true,
+  },
+  'vert-slide': {
+    accent: '#FF5151', headerLabel: 'VERTEX', announcement: 'NEW ARRIVALS • FREE SHIPPING OVER RS.3000 • CASH ON DELIVERY',
+    heroBadge: 'THE NEW COLLECTION', heroTitle: 'Pieces that\nslide into\nyour day.', heroSubtitle: 'Hover any card to watch your next favourite piece step forward. Crafted essentials in soft tones, made to be worn and loved.',
+    ctaText: 'Shop the collection', secondaryCta: 'Open bag', featuredLabel: 'FEATURED',
+    editionLabel: 'NEW SEASON / 2026', verticalLabel: 'SHOP',
+    features: [{ title: 'Free shipping', desc: 'On orders over Rs. 3,000.' }, { title: 'Cash on delivery', desc: 'Pay when your parcel arrives.' }, { title: '7-day exchanges', desc: 'Not quite right? We will swap it.' }, { title: 'Soft fabrics', desc: 'Breathable cottons, washed linens.' }],
+    collectionTitle: 'The Collection', collectionSubtitle: 'Hover a card to see more', brands: ['All', 'New', 'Bestseller', 'Sale'],
+    footerAbout: 'Soft colours, considered shapes and easy pieces for everyday life. Designed in Pakistan, made carefully.', showStats: false,
   },
 }
 
@@ -2700,6 +2714,299 @@ function Kicks3dTheme({ S }: { S: any }) {
   )
 }
 
+/* ---------- VertSlideTheme (vertical-tab sliding card — adapted from
+   the Open Sans / #FF5151 card snippet the user provided, elevated to a
+   full premium fashion storefront) ---------- */
+const VERT_SKIN: Skin = {
+  root: 'bg-[#FAF8F4] text-[#161616]',
+  panel: 'bg-white text-[#161616] rounded-[20px] border border-[#E8E4DC] shadow-[0_20px_50px_-30px_rgba(22,22,22,0.25)]',
+  drawer: 'bg-white text-[#161616] border-l border-[#E8E4DC]',
+  scrim: 'bg-[#161616]/40 backdrop-blur-sm',
+  muted: 'text-[#161616]/55', line: 'border-[#E8E4DC]', soft: 'bg-[#F4EFE6]',
+  chip: 'border border-[#D9D2C4] bg-white hover:border-[var(--pm-accent)]', chipOn: 'bg-[var(--pm-accent)] text-white border-[var(--pm-accent)]', chipR: 'rounded-full',
+  btn: 'bg-[#161616] text-white rounded-full font-bold hover:bg-[var(--pm-accent)]', btnAlt: 'border border-[#161616] text-[#161616] rounded-full hover:bg-[#161616] hover:text-white',
+  input: 'bg-white border border-[#D9D2C4] text-[#161616] focus:border-[var(--pm-accent)] rounded-full',
+  title: 'font-bold tracking-[-0.03em]', dock: 'bg-[#FAF8F4]/95 backdrop-blur border-[#E8E4DC]',
+}
+
+/* Four soft pastel card palettes cycled per product — the original
+   snippet used light blue, light cyan and peach; we add sage and a
+   warmer butter to round out the rotation while preserving the
+   pastel DNA. */
+const VERT_PALETTES = [
+  { bg: '#E3F8FF', bg2: '#c7ecf7', dark: '#0b3a4a' },   /* ice blue */
+  { bg: '#DCFAFB', bg2: '#b9f0f2', dark: '#0a4b4d' },   /* pale cyan */
+  { bg: '#FFE8DF', bg2: '#ffcdb9', dark: '#7a2c18' },   /* warm peach */
+  { bg: '#E7F0DE', bg2: '#c9dbb3', dark: '#334d1f' },   /* sage */
+  { bg: '#FFF1CF', bg2: '#ffe09c', dark: '#6a4a0d' },   /* butter */
+  { bg: '#F0E3F7', bg2: '#ddc3ed', dark: '#4a2569' },   /* lilac */
+] as const
+
+function VertCard({ p, S, index }: any) {
+  const pct = discountPct(p)
+  const st = stockState(p)
+  const v = VERT_PALETTES[index % VERT_PALETTES.length]
+  const accent = S.c.accent || '#FF5151'
+  const tabLabel = (S.c.verticalLabel || 'SHOP').toUpperCase()
+  return (
+    <article className="vs-card group relative flex flex-col items-center" style={{ ['--vc-bg' as any]: v.bg, ['--vc-bg2' as any]: v.bg2, ['--vc-dark' as any]: v.dark, ['--vc-accent' as any]: accent }}>
+      {/* badges top-right */}
+      <div className="absolute top-5 right-5 z-20 flex flex-col items-end gap-1.5">
+        <button type="button" onClick={() => S.toggleWish(p.id)} aria-label="Save" aria-pressed={S.isWished(p.id)} className={`vs-icon grid h-10 w-10 place-items-center rounded-full transition ${S.isWished(p.id) ? 'text-[var(--vc-accent)]' : 'text-[var(--vc-dark)]'}`}><Ic.heart c="w-[18px] h-[18px]" fill={S.isWished(p.id)} /></button>
+        {pct > 0 && <span className="h-6 px-2 inline-flex items-center rounded-full text-[10px] font-bold" style={{ background: accent, color: '#fff' }}>−{pct}%</span>}
+        {S.isHot(p) && <span className="h-6 px-2 inline-flex items-center rounded-full bg-[var(--vc-dark)] text-[var(--vc-bg)] text-[10px] font-bold tracking-wider">HOT</span>}
+        {st === 'low' && <span className="h-6 px-2 inline-flex items-center rounded-full text-[10px] font-bold" style={{ background: accent, color: '#fff' }}>ONLY {p.stock} LEFT</span>}
+      </div>
+
+      {/* vertical dark tab that slides in from the left on hover */}
+      <h3 className="vs-name" aria-hidden="false"><span>{p.name}</span><span className="vs-name-kicker">{tabLabel}</span></h3>
+
+      {/* product image — rotates 30deg and shifts right on hover */}
+      <button type="button" onClick={() => S.openProduct(p)} aria-label={`View ${p.name}`} className="vs-img-wrap">
+        <Img src={p.images[0]} alt={p.name} className={`vs-img ${st === 'out' ? 'opacity-50 grayscale' : ''}`} />
+      </button>
+
+      {/* price + add button — shifts right with the image */}
+      <div className="vs-precis">
+        <div>
+          <PriceLine p={p} S={S} big="text-[1.05rem] font-bold text-[var(--vc-dark)]" strike="text-xs text-[var(--vc-accent)] line-through" />
+          {p.category && <div className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-[var(--vc-dark)]/60">{p.category}</div>}
+        </div>
+        {st === 'out'
+          ? <span className="vs-add vs-add--disabled">Sold out</span>
+          : <button type="button" onClick={() => S.quickAdd(p)} className="vs-add">Add +</button>}
+      </div>
+    </article>
+  )
+}
+
+function VertSlideTheme({ S }: { S: any }) {
+  const { c, filtered } = S
+  const brands = S.chips
+  const first = S.products[0]
+  const lines = splitLines(c.heroTitle)
+  const features = Array.isArray(c.features) ? c.features.slice(0, 4) : []
+  const initial = (c.headerLabel || 'V').charAt(0).toUpperCase()
+  return (
+    <div id="top" ref={S.rootRef} style={S.cssVars} className={`vs-root relative min-h-screen antialiased overflow-x-clip ${VERT_SKIN.root}`}>
+      <style>{PM_BASE_CSS + `
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
+.vs-root{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background-color:#FAF8F4;background-image:radial-gradient(circle at 1px 1px,rgba(22,22,22,.045) 1px,transparent 0);background-size:26px 26px;color:#161616}
+
+/* ------- Vertical-slide product card (adapted from the snippet) ------- */
+.vs-card{
+  position:relative;
+  width:240px;
+  min-height:340px;
+  padding:2rem 1.5rem 1.5rem;
+  border-radius:1.25rem;
+  background:linear-gradient(160deg,var(--vc-bg2) 0%,var(--vc-bg) 45%,var(--vc-bg) 100%);
+  overflow:hidden;
+  transition:transform .5s cubic-bezier(.25,.8,.3,1), box-shadow .5s ease;
+  box-shadow:0 2px 6px rgba(22,22,22,.04), 0 22px 38px -28px rgba(22,22,22,.25);
+}
+.vs-card::before{
+  /* subtle top highlight for premium depth */
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);
+  pointer-events:none;
+}
+.vs-card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 4px 10px rgba(22,22,22,.05), 0 38px 60px -28px rgba(22,22,22,.35);
+}
+
+/* vertical dark tab with product name — slides in from -30% on hover */
+.vs-name{
+  position:absolute;top:0;left:-30%;
+  width:3.5rem;height:100%;
+  margin:0;
+  writing-mode:vertical-rl;
+  transform:rotate(180deg);
+  text-align:center;
+  background:#161616;
+  color:#fff;
+  font-weight:800;font-size:.78rem;letter-spacing:.12em;
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:1rem 0;
+  transition:left .5s cubic-bezier(.25,.8,.3,1);
+  z-index:12;
+  border-radius:1.25rem 0 0 1.25rem;
+}
+.vs-name-kicker{display:block;font-size:.58rem;font-weight:700;letter-spacing:.25em;color:var(--vc-accent);margin-top:.4rem}
+.vs-card:hover .vs-name{left:0}
+
+/* heart icon inherits card dark accent, recolors on hover */
+.vs-icon{background:rgba(255,255,255,.55);color:var(--vc-dark);transition:background .25s ease,color .25s ease,transform .25s ease}
+.vs-icon:hover{background:#fff;color:var(--vc-accent);transform:scale(1.08)}
+.vs-card:hover .vs-icon{box-shadow:0 6px 16px -8px rgba(22,22,22,.35)}
+
+/* product image — rotates 30deg and shifts right on hover */
+.vs-img-wrap{
+  position:relative;display:block;width:100%;
+  padding:3.5rem 0 2.5rem;
+  transition:margin .5s cubic-bezier(.25,.8,.3,1), transform .5s cubic-bezier(.25,.8,.3,1);
+  cursor:pointer;background:transparent;border:0;
+}
+.vs-img{
+  width:180px;max-width:100%;height:auto;margin:0 auto;display:block;
+  filter:drop-shadow(0 22px 28px rgba(22,22,22,.18));
+  transition:transform .55s cubic-bezier(.25,.8,.3,1);
+}
+.vs-card:hover .vs-img-wrap{margin-left:3.5rem;transform:translateY(-2px)}
+.vs-card:hover .vs-img{transform:rotate(30deg)}
+
+/* price + add — shift right on hover */
+.vs-precis{
+  width:100%;
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-top:auto;
+  transition:margin .5s cubic-bezier(.25,.8,.3,1), padding .5s ease;
+}
+.vs-card:hover .vs-precis{margin-left:3.5rem;padding:0 1rem}
+.vs-add{
+  display:inline-flex;align-items:center;gap:.2rem;
+  background:#161616;color:#fff;border:0;
+  border-radius:999px;padding:.65rem 1.1rem;
+  font-size:.78rem;font-weight:700;letter-spacing:.04em;
+  cursor:pointer;
+  transition:background .3s ease, color .3s ease, box-shadow .3s ease, transform .25s ease;
+}
+.vs-add:hover{background:var(--vc-accent);color:#fff;box-shadow:0 10px 22px -10px var(--vc-accent);transform:translateY(-1px)}
+.vs-add--disabled{background:#aaa !important;color:#fff !important;cursor:not-allowed;box-shadow:none !important;transform:none !important}
+
+@media (prefers-reduced-motion:reduce){
+  .vs-card,.vs-name,.vs-img-wrap,.vs-img,.vs-precis,.vs-add{transition-duration:.001ms !important}
+}
+/* page chrome */
+.vs-marquee{display:flex;animation:vsMarq 30s linear infinite}
+@keyframes vsMarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.vs-cta{display:inline-flex;align-items:center;gap:.5rem;background:#161616;color:#fff;font-weight:700;border-radius:999px;padding:14px 26px;letter-spacing:.02em;transition:background .25s ease,transform .25s ease,box-shadow .25s ease;border:0;cursor:pointer}
+.vs-cta:hover{background:var(--pm-accent);transform:translateY(-2px);box-shadow:0 18px 30px -14px var(--pm-accent)}
+.vs-filter{padding:.65rem 1.2rem;border-radius:999px;font-size:.82rem;font-weight:700;background:transparent;border:1px solid #D9D2C4;color:#161616;cursor:pointer;transition:all .25s ease}
+.vs-filter[data-active="true"]{background:#161616;color:#fff;border-color:#161616}
+.vs-filter:hover{border-color:#161616}
+`}</style>
+
+      {c.showAnnouncement && c.announcement && (
+        <div className="bg-[#161616] text-white h-9 flex items-center overflow-hidden text-[10.5px] font-bold tracking-[0.2em]">
+          <div className="vs-marquee whitespace-nowrap flex gap-10 pr-10">
+            {Array.from({ length: 8 }).map((_, k) => <span key={k} className="flex items-center gap-10">{c.announcement}<span style={{ color: c.accent || '#FF5151' }}>●</span></span>)}
+          </div>
+        </div>
+      )}
+
+      <header className="sticky top-0 z-30 bg-[#FAF8F4]/85 backdrop-blur-xl border-b border-[#E8E4DC]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 h-[72px] flex items-center justify-between gap-4">
+          <a href="#top" className="flex items-center gap-3 min-w-0">
+            {c.logoImage
+              ? <img src={c.logoImage} alt="" className="h-10 w-10 rounded-xl object-cover" />
+              : <span className="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-[#161616] text-white font-bold text-[18px] tracking-tight">{initial}</span>}
+            <span className="hidden sm:block font-bold text-[18px] tracking-tight">{c.headerLabel}</span>
+          </a>
+          <nav className="hidden md:flex items-center gap-7 text-[11px] font-bold uppercase tracking-[0.18em] text-[#161616]/70">
+            <a href="#pm-collection" className="hover:text-[var(--pm-accent)]">{c.collectionTitle}</a>
+            {features.length > 0 && <a href="#vs-features" className="hover:text-[var(--pm-accent)]">Why us</a>}
+          </nav>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => S.setSavedOnly(!S.savedOnly)} aria-label="Saved" aria-pressed={S.savedOnly} className={`relative w-10 h-10 grid place-items-center rounded-full border transition ${S.savedOnly ? 'border-[var(--pm-accent)] text-[var(--pm-accent)] bg-[var(--pm-accent)]/5' : 'border-[#D9D2C4] text-[#161616] hover:border-[var(--pm-accent)]'}`}><Ic.heart c="w-[18px] h-[18px]" fill={S.savedOnly} />{S.wish.length > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-[var(--pm-accent)] text-white text-[10px] font-bold">{S.wish.length}</span>}</button>
+            <button type="button" onClick={S.openCart} aria-label="Open bag" title="Open your bag" className="relative w-10 h-10 grid place-items-center rounded-full bg-[#161616] text-white transition hover:bg-[var(--pm-accent)]"><Ic.bag c="w-[18px] h-[18px]" />{S.cartCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-white text-[#161616] text-[10px] font-bold ring-2 ring-[#FAF8F4]">{S.cartCount}</span>}</button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-[1280px] mx-auto px-4 md:px-6 pt-12 md:pt-20 pb-24">
+        <section className="relative grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-6 items-center min-h-[560px]">
+          <div>
+            {c.editionLabel && <div className="inline-flex items-center gap-3 text-[10.5px] font-bold tracking-[0.28em] text-[var(--pm-accent)]"><span className="w-10 h-px bg-[var(--pm-accent)]" />{c.editionLabel}</div>}
+            <h1 className="mt-5 font-bold text-[clamp(44px,8vw,96px)] leading-[0.94] tracking-[-0.035em]" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', fontWeight: 500 }}>
+              {lines.map((l: string, i: number) => <span key={i} className={`block ${i === 1 ? 'not-italic font-bold text-[var(--pm-accent)]' : ''}`}>{l}</span>)}
+            </h1>
+            <p className="mt-5 max-w-[460px] text-[14px] leading-[1.7] text-[#161616]/65">{c.heroSubtitle}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button type="button" onClick={e => S.scrollTo(e, 'pm-collection')} className="vs-cta">{c.ctaText}<Ic.right c="w-4 h-4" /></button>
+              {c.secondaryCta && <button type="button" onClick={S.openCart} className="h-[50px] px-6 rounded-full border border-[#161616] text-[#161616] text-[13px] font-bold hover:bg-[#161616] hover:text-white transition">{c.secondaryCta}</button>}
+            </div>
+            {features.length > 0 && (
+              <div id="vs-features" className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-[680px]">
+                {features.map((f: any, i: number) => (
+                  <div key={i} className="border-l-2 border-[var(--pm-accent)] pl-3">
+                    <div className="text-[13px] font-bold">{f.title}</div>
+                    <div className="text-[11px] text-[#161616]/55 mt-0.5 leading-snug">{f.desc}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          {first && (
+            <div className="relative flex justify-center lg:justify-end py-10 lg:py-0">
+              <div className="absolute -inset-12 rounded-full bg-[radial-gradient(circle,rgba(255,81,81,0.12),transparent_60%)] blur-2xl" aria-hidden />
+              <div className="relative scale-[0.75] md:scale-[0.92] pointer-events-none my-[-30px]"><VertCard p={first} S={S} index={0} /></div>
+              {c.featuredLabel && <span className="absolute top-3 left-1/2 -translate-x-1/2 lg:left-auto lg:right-0 h-7 px-3 inline-flex items-center rounded-full bg-[#161616] text-white text-[10px] font-bold tracking-widest">{c.featuredLabel}</span>}
+            </div>
+          )}
+        </section>
+
+        {brands.length > 0 && (
+          <section className="mt-14">
+            <div className="flex gap-2 overflow-x-auto pm-sb pb-1" role="group" aria-label="Filter products">
+              {brands.map((b: string) => {
+                const on = S.active === b
+                return (<button type="button" key={b} onClick={() => S.setActive(b)} aria-pressed={on} data-active={on} className="vs-filter shrink-0">{b}</button>)
+              })}
+              <button type="button" onClick={() => S.setSavedOnly(!S.savedOnly)} aria-pressed={S.savedOnly} className="ml-auto shrink-0 px-3 py-2 text-[11px] font-bold text-[#161616]/60 hover:text-[var(--pm-accent)]">{S.savedOnly ? 'Saved only ×' : '♡ Saved'}</button>
+            </div>
+          </section>
+        )}
+
+        {c.showSearch && <div className="mt-7 max-w-md">
+          <SearchBox S={S} id="vert-search" inputClass={`h-12 px-5 ${VERT_SKIN.input}`} icon="w-[18px] h-[18px]" />
+        </div>}
+
+        <section id="pm-collection" className="mt-14">
+          <div className="flex items-end justify-between flex-wrap gap-3">
+            <div>
+              <div className="text-[11px] font-bold tracking-[0.24em] text-[var(--pm-accent)]">{c.collectionSubtitle}</div>
+              <h2 className="mt-1 font-bold text-[clamp(36px,5vw,60px)] leading-none tracking-[-0.035em]" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', fontWeight: 500 }}>{c.collectionTitle}</h2>
+            </div>
+            <div className="flex items-center gap-4 text-[12px] text-[#161616]/55 font-bold">
+              <span>{filtered.length} pieces</span>
+              {c.showSort && <SortSelect S={S} className="h-10 px-4 rounded-full bg-white border border-[#D9D2C4] text-[#161616] text-[12px] font-bold" />}
+            </div>
+          </div>
+
+          <div className="mt-12 grid gap-x-8 gap-y-12 sm:gap-x-10 sm:gap-y-16 grid-cols-[repeat(auto-fit,minmax(240px,260px))] justify-center">
+            {filtered.map((p: any, i: number) => <VertCard key={p.id} p={p} S={S} index={i} />)}
+          </div>
+
+          {filtered.length === 0 && (
+            <div className="mt-12 rounded-[20px] border border-[#E8E4DC] bg-white py-14 text-center">
+              <div className="text-[22px] font-bold">Nothing matches these filters yet</div>
+              <button type="button" onClick={() => { S.setQuery(''); S.setActive('All'); S.setSavedOnly(false) }} className="mt-5 vs-cta">Reset filters</button>
+            </div>
+          )}
+        </section>
+
+        <footer className="mt-20 pt-10 border-t border-[#E8E4DC]">
+          <div className="grid md:grid-cols-[1.4fr_1fr] gap-8 items-end">
+            <div>
+              <div className="font-bold text-[22px] tracking-tight">{c.headerLabel}</div>
+              <p className="mt-3 max-w-[480px] text-[13px] text-[#161616]/55 leading-[1.7]">{c.footerAbout}</p>
+            </div>
+            <div className="text-[12px] text-[#161616]/55 space-y-1 md:text-right">
+              {c.instagram && <div>IG <span className="text-[var(--pm-accent)] font-bold">{c.instagram}</span></div>}
+              {c.address && <div>{c.address}</div>}
+              <div>© {S.profile?.business_name || c.headerLabel}</div>
+            </div>
+          </div>
+        </footer>
+      </main>
+
+      <Overlays S={S} skin={VERT_SKIN} layout="sheet" />
+    </div>
+  )
+}
+
 const THEME_VIEWS: Record<string, (p: { S: any }) => any> = {
   'spike-premium': SpikePremiumTheme,
   'shoe-app-premium': ShoeAppPremiumTheme,
@@ -2712,6 +3019,7 @@ const THEME_VIEWS: Record<string, (p: { S: any }) => any> = {
   'mono-market': MonoMarketTheme,
   'noir-gilt': NoirGiltTheme,
   'kicks-3d': Kicks3dTheme,
+  'vert-slide': VertSlideTheme,
 }
 
 function ThemeHost({ View, themeId, ...rest }: any) {
