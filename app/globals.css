@@ -144,33 +144,132 @@ textarea {
      --faint    tertiary text / placeholders
      --accent   brand lime (kept from light mode)
    ================================================================ */
+/* ================================================================
+   VIBE DARK MODE — deep atmospheric palette with ambient glows.
+   Light mode is 100% untouched; every rule below is scoped to
+   html[data-theme='dark']. Public seller stores (/s/[slug]) don't
+   set data-app-page so they are unaffected by these overrides.
+   ================================================================ */
 html[data-theme='dark'] {
   color-scheme: dark;
-  --dw-bg: #0c0f15;
-  --dw-surface: #141923;
-  --dw-surface2: #1b2130;
-  --dw-border: #262d3b;
-  --dw-border2: #343c4d;
-  --dw-text: #eef1f6;
-  --dw-muted: #a8b1c0;
-  --dw-faint: #768092;
+  /* Deep warm-near-black with a whisper of indigo — feels premium, not flat. */
+  --dw-bg: #07080c;
+  /* Slightly blue-tinted charcoal for cards */
+  --dw-surface: #0d111a;
+  /* Elevated surfaces: modals, popovers, hovered cards */
+  --dw-surface2: #141a27;
+  /* Hairlines */
+  --dw-border: #1c2333;
+  --dw-border2: #2a3347;
+  /* Text: warm whites for a more inviting feel than cool blue-white */
+  --dw-text: #f2f4f8;
+  --dw-muted: #9aa3b5;
+  --dw-faint: #5e6779;
+  /* Brand lime, kept for familiarity but now used with glows */
   --dw-accent: #E8FF86;
+  --dw-accent-glow: rgba(232, 255, 134, 0.55);
+  --dw-violet: #8b5cf6;
+  --dw-cyan: #5ce1ff;
   /* Re-skin CSS variables used by inline <style> blocks so those pages adapt too */
-  --page-bg: #0c0f15;
+  --page-bg: #07080c;
   background-color: var(--dw-bg);
 }
 
 html[data-theme='dark'] body {
   color: var(--dw-text);
-  background: var(--dw-bg);
+  background:
+    /* Subtle cool violet vignette near the top */
+    radial-gradient(1200px 800px at 50% -10%, rgba(139, 92, 246, 0.09), transparent 60%),
+    var(--dw-bg);
+  position: relative;
+  z-index: 0; /* creates a stacking context so z:-1 glows sit above body bg but below content */
+}
+
+/* Ambient atmosphere: two softly drifting glow blobs.
+   body::before = warm lime key-light (top-right)
+   body::after  = cool violet/cyan fill-light (bottom-left)
+   z-index:-1 places them above body background but behind page content. */
+html[data-theme='dark'] body::before,
+html[data-theme='dark'] body::after {
+  content: '';
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(120px);
+  will-change: transform;
+}
+html[data-theme='dark'] body::before {
+  top: -20vh;
+  right: -15vw;
+  width: 60vw;
+  height: 60vw;
+  max-width: 900px;
+  max-height: 900px;
+  background: radial-gradient(circle, rgba(232, 255, 134, 0.22) 0%, rgba(232, 255, 134, 0.06) 40%, transparent 70%);
+  animation: dw-vibe-drift-a 22s ease-in-out infinite alternate;
+}
+html[data-theme='dark'] body::after {
+  bottom: -25vh;
+  left: -20vw;
+  width: 65vw;
+  height: 65vw;
+  max-width: 1000px;
+  max-height: 1000px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.18) 0%, rgba(92, 225, 255, 0.08) 45%, transparent 70%);
+  animation: dw-vibe-drift-b 28s ease-in-out infinite alternate;
+}
+@keyframes dw-vibe-drift-a {
+  0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.7; }
+  50%  { transform: translate3d(-6vw, 4vh, 0) scale(1.08); opacity: 1; }
+  100% { transform: translate3d(3vw, -2vh, 0) scale(0.95); opacity: 0.8; }
+}
+@keyframes dw-vibe-drift-b {
+  0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.6; }
+  50%  { transform: translate3d(5vw, -3vh, 0) scale(1.05); opacity: 0.85; }
+  100% { transform: translate3d(-4vw, 2vh, 0) scale(0.97); opacity: 0.7; }
 }
 
 /* ---- Page wrapper ---- */
 html[data-theme='dark'] [data-app-page] {
   color: var(--dw-text) !important;
-  background-color: var(--dw-bg) !important;
+  /* Do NOT blanket !important the background — pricing page uses its
+     own purple/indigo palette and login uses its own dark app-shell;
+     those are preserved. Pages that use the light paper / white bg
+     are re-tinted by the per-class selectors further below. */
+  background-color: transparent;
+  position: relative;
+  isolation: isolate;
   --tw-border-opacity: 1;
   border-color: var(--dw-border);
+}
+/* Faint white dot grid across the page — sits behind content at z:-1 */
+html[data-theme='dark'] [data-app-page]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.035) 1px, transparent 0);
+  background-size: 28px 28px;
+  opacity: 0.55;
+}
+/* Fine film-grain overlay pinned to the viewport (4.5% opacity, overlay
+   blend) for subtle texture across all surfaces. Attached to
+   [data-app-page] so it only exists on app pages and never paints on
+   public /s/[slug] stores. z-index:60 places it above cards but below
+   the fixed ThemeToggle (z-[95]) and modals (z-[110]) which are outside
+   [data-app-page]'s stacking context or above it. */
+html[data-theme='dark'] [data-app-page]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
 }
 /* Reset Tailwind's default ring/shadow colours so they don't glow light */
 html[data-theme='dark'] [data-app-page] [class*="ring-zinc-"],
@@ -822,10 +921,10 @@ html[data-theme='dark'] [data-app-page] .dw-spot-card:hover::before {
   opacity: 1 !important;
 }
 
-/* ---- Live dot on header: brighter pulse in dark ---- */
+/* ---- Live dot on header: lime-tinted pulse in dark ---- */
 @keyframes dwDarkLivePulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0.6); }
-  50%      { box-shadow: 0 0 0 6px rgba(52,211,153,0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232,255,134,0.55); }
+  50%      { box-shadow: 0 0 0 7px rgba(232,255,134,0); }
 }
 html[data-theme='dark'] [data-app-page] .bg-emerald-500,
 html[data-theme='dark'] [data-app-page] .bg-emerald-400,
@@ -833,8 +932,10 @@ html[data-theme='dark'] [data-app-page] .animate-pulse.rounded-full {
   animation: dwDarkLivePulse 1.8s ease-out infinite;
 }
 
-/* ---- Respect reduced motion: kill all dark-mode animations ---- */
+/* ---- Respect reduced motion: kill all dark-mode animations (including ambient glows) ---- */
 @media (prefers-reduced-motion: reduce) {
+  html[data-theme='dark'] body::before,
+  html[data-theme='dark'] body::after,
   html[data-theme='dark'] [data-app-page] header[class*="sticky"]::after,
   html[data-theme='dark'] [data-app-page] header[style*="backdrop"]::after,
   html[data-theme='dark'] [data-app-page] .dw-bar::after,
@@ -842,6 +943,263 @@ html[data-theme='dark'] [data-app-page] .animate-pulse.rounded-full {
   html[data-theme='dark'] [data-app-page] .bg-emerald-400 {
     animation: none !important;
   }
+}
+
+/* ================================================================
+   VIBE DARK MODE — surface polish, glows, glass
+   ================================================================ */
+
+/* ---- Cards / elevated surfaces get a soft top-edge highlight
+   (the "lit edge" look you see on premium UI) ---- */
+html[data-theme='dark'] [data-app-page] [class~="bg-white"]:not([data-theme-exempt] *):not([class*="bg-white/"]):not(nav *):not([class*="bg-[#E8FF86]"] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-zinc-50"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-stone-50"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#F8F7F5]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#FAFAF9]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#F4F4F2]"]:not([data-theme-exempt] *),
+html[data-theme='dark'] [data-app-page] .dw-spot-card {
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0) 38%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 18px 40px -24px rgba(0,0,0,0.75),
+    0 2px 8px -2px rgba(0,0,0,0.35) !important;
+}
+/* Remove the top highlight on small icon tiles/chips */
+html[data-theme='dark'] [data-app-page] [class~="bg-white"].grid.h-7,
+html[data-theme='dark'] [data-app-page] [class~="bg-white"].grid.h-8,
+html[data-theme='dark'] [data-app-page] [class~="bg-white"].grid.h-10,
+html[data-theme='dark'] [data-app-page] [class~="bg-white"].h-9,
+html[data-theme='dark'] [data-app-page] [class~="bg-white"].h-10 {
+  background-image: none !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05) !important;
+}
+
+/* ---- Sticky / glass headers: stronger frosted look + lit top edge ---- */
+html[data-theme='dark'] [data-app-page] header[class*="sticky"],
+html[data-theme='dark'] [data-app-page] header[style*="backdrop"],
+html[data-theme='dark'] [data-app-page] .bg-white\/80.backdrop-blur,
+html[data-theme='dark'] [data-app-page] .dw-bar {
+  background: rgba(7, 8, 12, 0.72) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.06),
+    0 1px 0 rgba(255,255,255,0.02),
+    0 12px 32px -20px rgba(0,0,0,0.6) !important;
+  border-bottom-color: rgba(255,255,255,0.06) !important;
+}
+html[data-theme='dark'] [data-app-page] header[class*="sticky"]::before,
+html[data-theme='dark'] [data-app-page] header[style*="backdrop"]::before,
+html[data-theme='dark'] [data-app-page] .bg-white\/80.backdrop-blur::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255,255,255,0.12) 20%,
+    rgba(232,255,134,0.25) 50%,
+    rgba(255,255,255,0.12) 80%,
+    transparent 100%);
+  pointer-events: none;
+}
+
+/* ---- Primary buttons (black): gradient surface + lime glow on hover ---- */
+html[data-theme='dark'] [data-app-page] [class*="bg-black"]:not([class*="bg-black/"]):not([data-theme-exempt] *):not([class*="bg-[#E8FF86]"] *):not([class*="bg-[#D9FF3F]"] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#0A0A0A]"]:not([data-theme-exempt] *):not([class*="bg-[#E8FF86]"] *):not([class*="bg-[#D9FF3F]"] *),
+html[data-theme='dark'] [data-app-page] [class*="bg-[#111]"]:not([data-theme-exempt] *):not([class*="bg-[#E8FF86]"] *):not([class*="bg-[#D9FF3F]"] *) {
+  background: linear-gradient(180deg, #1d2433 0%, #131822 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 1px 0 rgba(0,0,0,0.5),
+    0 6px 16px -8px rgba(0,0,0,0.6);
+}
+html[data-theme='dark'] [data-app-page] [class*="bg-black"]:not([class*="bg-black/"]):not([data-theme-exempt] *):hover,
+html[data-theme='dark'] [data-app-page] [class*="bg-[#0A0A0A]"]:not([data-theme-exempt] *):hover,
+html[data-theme='dark'] [data-app-page] [class*="bg-[#111]"]:not([data-theme-exempt] *):hover {
+  background: linear-gradient(180deg, #242c3d 0%, #1a2030 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    0 0 0 1px rgba(232,255,134,0.4),
+    0 0 28px -4px var(--dw-accent-glow),
+    0 14px 30px -16px rgba(0,0,0,0.8) !important;
+}
+
+/* ---- Accent / lime CTAs: soft glow ---- */
+html[data-theme='dark'] [data-app-page] [class*="bg-[#E8FF86]"],
+html[data-theme='dark'] [data-app-page] [class*="bg-[#D9FF3F]"] {
+  box-shadow:
+    0 0 0 1px rgba(232,255,134,0.35),
+    0 10px 30px -10px rgba(232,255,134,0.45) !important;
+}
+html[data-theme='dark'] [data-app-page] [class*="bg-[#E8FF86]"]:hover,
+html[data-theme='dark'] [data-app-page] [class*="bg-[#D9FF3F]"]:hover {
+  box-shadow:
+    0 0 0 1px rgba(232,255,134,0.6),
+    0 14px 36px -10px rgba(232,255,134,0.65) !important;
+}
+
+/* ---- Form inputs: subtle inset + soft focus glow ---- */
+html[data-theme='dark'] [data-app-page] input:not([type]),
+html[data-theme='dark'] [data-app-page] input[type="text"],
+html[data-theme='dark'] [data-app-page] input[type="email"],
+html[data-theme='dark'] [data-app-page] input[type="password"],
+html[data-theme='dark'] [data-app-page] input[type="search"],
+html[data-theme='dark'] [data-app-page] input[type="url"],
+html[data-theme='dark'] [data-app-page] input[type="tel"],
+html[data-theme='dark'] [data-app-page] input[type="number"],
+html[data-theme='dark'] [data-app-page] textarea,
+html[data-theme='dark'] [data-app-page] select {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.04) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.04),
+    inset 0 0 0 1px rgba(0,0,0,0.25);
+  transition: border-color 200ms ease, box-shadow 260ms ease, background-color 200ms ease;
+}
+html[data-theme='dark'] [data-app-page] input:focus,
+html[data-theme='dark'] [data-app-page] textarea:focus,
+html[data-theme='dark'] [data-app-page] select:focus {
+  border-color: rgba(232,255,134,0.55) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 0 0 3px rgba(232,255,134,0.18),
+    0 0 18px -4px rgba(232,255,134,0.35) !important;
+  background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.06) 100%) !important;
+}
+
+/* ---- Logo tiles: tiny lime glow ---- */
+html[data-theme='dark'] [data-app-page] .dw-logo,
+html[data-theme='dark'] [data-app-page] a .grid.place-items-center.rounded-lg.bg-black,
+html[data-theme='dark'] [data-app-page] a .grid.place-items-center.rounded-\[10px\].bg-black,
+html[data-theme='dark'] [data-app-page] .top-bar .grid.h-10.w-10.place-items-center {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 0 18px -6px rgba(232,255,134,0.35) !important;
+}
+
+/* ---- Theme toggle: soft glow aura in dark ---- */
+html[data-theme='dark'] .site-theme-toggle {
+  background: radial-gradient(circle at center, rgba(232,255,134,0.08), transparent 70%);
+  box-shadow: 0 0 22px -6px rgba(232,255,134,0.25);
+}
+html[data-theme='dark'] .site-theme-toggle:hover {
+  background: radial-gradient(circle at center, rgba(232,255,134,0.16), transparent 70%);
+  box-shadow: 0 0 28px -4px rgba(232,255,134,0.45);
+}
+
+/* ---- Scrollbar: violet-tinted thumb ---- */
+html[data-theme='dark'] [data-app-page] *::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #3a4460 0%, #2a3347 100%);
+  border: 2px solid var(--dw-bg);
+  box-shadow: 0 0 6px rgba(139,92,246,0.2);
+}
+html[data-theme='dark'] [data-app-page] *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #4b5672 0%, #3a4460 100%);
+}
+
+/* ---- Focus rings: lime with glow ---- */
+html[data-theme='dark'] :focus-visible {
+  outline: 3px solid rgba(232,255,134,0.8);
+  outline-offset: 3px;
+  box-shadow: 0 0 14px -2px rgba(232,255,134,0.45);
+}
+
+/* ---- "How it works" lime card: glow + gradient ---- */
+html[data-theme='dark'] [data-app-page] article[class*="bg-[#E8FF86]"] {
+  background: linear-gradient(135deg, #c7e85a 0%, #E8FF86 55%, #d0f06a 100%) !important;
+  color: #07080c !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.35),
+    0 20px 44px -20px rgba(232,255,134,0.45) !important;
+}
+
+/* ---- Final black CTA panel: add radial glow behind lime blob ---- */
+html[data-theme='dark'] [data-app-page] section.rounded-\[32px\].bg-black {
+  background:
+    radial-gradient(420px 300px at 80% 30%, rgba(232,255,134,0.22), transparent 65%),
+    linear-gradient(135deg, #0d111a 0%, #07080c 60%, #0a0e17 100%) !important;
+  border: 1px solid rgba(255,255,255,0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.06),
+    0 30px 80px -30px rgba(139,92,246,0.3) !important;
+}
+html[data-theme='dark'] [data-app-page] section.rounded-\[32px\].bg-black [class*="bg-[#E8FF86]"] {
+  box-shadow: 0 0 36px -6px rgba(232,255,134,0.6), 0 0 0 1px rgba(232,255,134,0.4) !important;
+}
+
+/* ---- Landing-page mock-preview card: softer shadow ---- */
+html[data-theme='dark'] [data-app-page] [data-theme-exempt].rounded-\[28px\].border.border-black\/10.bg-white {
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.5),
+    0 40px 90px -30px rgba(139,92,246,0.35),
+    0 30px 70px -30px rgba(0,0,0,0.75) !important;
+  border-color: rgba(255,255,255,0.1) !important;
+}
+
+/* ---- Landing-page floating lime blur blob: boost in dark ---- */
+html[data-theme='dark'] [data-app-page] [class*="bg-[#E8FF86]/35"] {
+  background-color: rgba(232,255,134,0.35) !important;
+  filter: blur(40px);
+  opacity: 0.9 !important;
+}
+
+/* ---- Footer ---- */
+html[data-theme='dark'] #site-footer {
+  background: transparent;
+  border-top-color: rgba(255,255,255,0.06);
+}
+html[data-theme='dark'] #site-footer nav a:hover {
+  background: var(--dw-accent);
+  color: #07080c !important;
+  box-shadow: 0 0 14px -2px rgba(232,255,134,0.5);
+}
+
+/* ---- Dashboard sidebar & plan panel: match the deeper bg ---- */
+html[data-theme='dark'] [data-app-page] aside[class*="bg-[#0A0A0A]"] {
+  background: #05060a !important;
+  box-shadow: inset -1px 0 0 rgba(255,255,255,0.04);
+}
+html[data-theme='dark'] [data-app-page] aside [class*="bg-[#18181B]"] {
+  background: linear-gradient(180deg, #11151f 0%, #0c1019 100%) !important;
+  border-color: rgba(255,255,255,0.07) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 14px 36px -16px rgba(139,92,246,0.2);
+}
+
+/* ---- Glass collection cards: deeper, stronger glow on hover ---- */
+html[data-theme='dark'] [data-app-page] .glass-container .glass {
+  background: linear-gradient(180deg, rgba(20,25,39,0.9) 0%, rgba(13,17,26,0.92) 100%) !important;
+  border-color: rgba(255,255,255,0.07) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    0 26px 60px -28px rgba(0,0,0,0.8),
+    0 4px 12px -4px rgba(0,0,0,0.4) !important;
+}
+html[data-theme='dark'] [data-app-page] .glass-container .glass:hover,
+html[data-theme='dark'] [data-app-page] .glass-container .glass:focus-visible {
+  background: linear-gradient(180deg, rgba(26,33,48,0.95) 0%, rgba(18,24,36,0.95) 100%) !important;
+  border-color: rgba(232,255,134,0.35) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 0 0 1px rgba(232,255,134,0.35),
+    0 0 40px -10px rgba(232,255,134,0.3),
+    0 36px 80px -32px rgba(0,0,0,0.85) !important;
+}
+html[data-theme='dark'] [data-app-page] .glass-container .glass.selected {
+  border-color: var(--dw-accent) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    0 0 0 2px var(--dw-accent),
+    0 0 44px -8px rgba(232,255,134,0.55),
+    0 36px 80px -30px rgba(0,0,0,0.85) !important;
+}
+
+/* ---- dw-spot-card pointer-follow glow: lime + violet mix ---- */
+html[data-theme='dark'] [data-app-page] .dw-spot-card::before {
+  background:
+    radial-gradient(320px circle at var(--px,50%) var(--py,50%), rgba(232,255,134,0.14), transparent 60%),
+    radial-gradient(420px circle at var(--px,50%) var(--py,50%), rgba(139,92,246,0.08), transparent 68%) !important;
 }
 
 /* Shared, pointer-driven depth effect for key cards on marketing pages. */
