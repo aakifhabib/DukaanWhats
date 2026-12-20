@@ -3097,8 +3097,9 @@ const HEX_PATH = 'M50 5 L93 30 L93 82 L50 107 L7 82 L7 30 Z'
 
 const AERO_CSS = `
 @font-face{font-family:'SG';src:url('https://fonts.gstatic.com/s/schibstedgrotesk/v7/Jqz55SSPQuCQF3t8uOwiUL-taUTtap9Gayo.woff2') format('woff2');font-weight:400 900;font-display:block;font-style:normal}
-.pm-aero{font-family:'SG',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
-.pm-aero.stage{position:fixed;inset:0;overflow:hidden}
+html.aero-lock,html.aero-lock body{overflow:hidden;height:100%;overscroll-behavior:none}
+.pm-aero{font-family:'SG',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.pm-aero .stage{position:fixed;inset:0;overflow:hidden}
 .pm-aero .stage{background:radial-gradient(60% 38% at 50% 0%,color-mix(in srgb,var(--bgDeep) 28%,transparent),color-mix(in srgb,var(--bgDeep) 0%,transparent) 70%),radial-gradient(75% 22% at 50% 60%,color-mix(in srgb,var(--glow) 55%,transparent),color-mix(in srgb,var(--glow) 0%,transparent) 75%),linear-gradient(180deg,var(--bgA) 0%,color-mix(in oklab,var(--bgA) 88%,var(--bgB)) 22%,color-mix(in oklab,var(--bgA) 60%,var(--bgB)) 40%,color-mix(in oklab,var(--bgA) 18%,var(--bgB)) 52%,var(--bgB) 58%,color-mix(in oklab,var(--bgA) 35%,var(--bgB)) 68%,color-mix(in oklab,var(--bgA) 75%,var(--bgB)) 82%,color-mix(in oklab,var(--bgA) 92%,var(--bgDeep)) 100%)}
 ${(['bgA','bgB','bgDeep','glow','ink','sub','esp','gold','burnt','tip','pale','sh','disc','keyInk','hexS'] as const).map(k=>`@property --${k}{syntax:'<color>';inherits:true;initial-value:${EMBER_THEME[k as keyof ThemeDef]}}`).join('\n')}
 .pm-aero{--tdur:1.1s;--tease:cubic-bezier(.45,0,.25,1);transition:--bgA var(--tdur) var(--tease),--bgB var(--tdur) var(--tease),--bgDeep var(--tdur) var(--tease),--glow var(--tdur) var(--tease),--ink var(--tdur) var(--tease),--sub var(--tdur) var(--tease),--esp var(--tdur) var(--tease),--gold var(--tdur) var(--tease),--burnt var(--tdur) var(--tease),--tip var(--tdur) var(--tease),--pale var(--tdur) var(--tease),--sh var(--tdur) var(--tease),--disc var(--tdur) var(--tease),--keyInk var(--tdur) var(--tease),--hexS var(--tdur) var(--tease);color:var(--ink)}
@@ -3110,16 +3111,20 @@ ${(['bgA','bgB','bgDeep','glow','ink','sub','esp','gold','burnt','tip','pale','s
 .pm-aero .bl{position:absolute;left:calc(var(--x)*var(--u));bottom:calc((900 - var(--y))*var(--u))}
 .pm-aero .br{position:absolute;right:calc((1440 - var(--x))*var(--u));bottom:calc((900 - var(--y))*var(--u))}
 .pm-aero .bc{position:absolute;left:calc(50% + (var(--x) - 720)*var(--u));bottom:calc((900 - var(--y))*var(--u))}
-.pm-aero .giant{--x:700;--y:372;transform:translate(-50%,-50%);font-weight:900;font-size:calc(175*var(--u)*var(--gk,1));letter-spacing:-.05em;line-height:1;color:#fff;white-space:nowrap;display:flex;z-index:1;pointer-events:none}
+.pm-aero .hero{position:absolute;left:calc(50% + (var(--x) - 720)*var(--u));top:calc(50% + (var(--y) - 450)*var(--u));width:calc(820*var(--u));height:calc(540*var(--u));transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+.pm-aero .hero>*{position:absolute}
+.pm-aero .giant{left:var(--gx,50%);top:var(--gy,12%);transform:translate(-50%,-50%);font-weight:900;font-size:calc(175*var(--u)*var(--gk,1));letter-spacing:-.05em;line-height:1;color:#fff;white-space:nowrap;display:flex;z-index:1;pointer-events:none;--gx:50%;--gy:12%}
+.pm-aero .shadow{left:50%;top:86%;width:calc(430*var(--u));height:calc(34*var(--u));transform:translate(-50%,-50%);z-index:1;margin:0!important;bottom:auto!important;right:auto!important}
+.pm-aero .shoeWrap{--sw:calc(452*var(--u));--box-ar:${BOX_AR};left:50%;top:48%;width:var(--sw);height:calc(var(--sw) / var(--box-ar));transform:translate(-50%,-50%);z-index:2;margin:0!important;bottom:auto!important;right:auto!important}
 .pm-aero .giant .w{display:inline-flex;overflow:hidden;padding:0 .02em .06em;margin-bottom:-.06em}
 .pm-aero .giant .sp{width:1.1em;flex:none}
 .pm-aero .giant .ch{display:inline-block;will-change:transform}
-.pm-aero .shoeWrap{--x:695;--y:362;--sw:calc(452*var(--u));width:var(--sw);height:calc(var(--sw) / ${BOX_AR});transform:translate(-50%,-50%);z-index:2;perspective:calc(1400*var(--u))}
+.pm-aero .shoeWrap{perspective:calc(1400*var(--u))}
 .pm-aero .shoeFloat{position:absolute;inset:0;transform-style:preserve-3d}
 .pm-aero .shoe{position:absolute;inset:0;will-change:transform,opacity}
 .pm-aero .shoe .fit{position:absolute;inset:0;overflow:hidden}
 .pm-aero .shoe .fit img{position:absolute;display:block;pointer-events:none;user-select:none}
-.pm-aero .shadow{--x:700;--y:556;width:calc(430*var(--u));height:calc(34*var(--u));transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--sh) 34%,transparent),color-mix(in srgb,var(--sh) 12%,transparent) 60%,transparent);z-index:1;filter:blur(calc(3*var(--u)));will-change:transform,opacity}
+.pm-aero .shadow{border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--sh) 34%,transparent),color-mix(in srgb,var(--sh) 12%,transparent) 60%,transparent);filter:blur(calc(3*var(--u)));will-change:transform,opacity}
 .pm-aero .hex{position:relative;display:inline-grid;place-items:center;flex:none;color:var(--keyInk)}
 .pm-aero .hex>svg.hx{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 calc(2.5*var(--u)) 0 color-mix(in srgb,var(--tip) 55%,transparent))}
 .pm-aero .hex>*:not(svg.hx){position:relative}
@@ -3187,16 +3192,25 @@ ${(['bgA','bgB','bgDeep','glow','ink','sub','esp','gold','burnt','tip','pale','s
 .pm-aero .flyer{position:fixed;left:0;top:0;pointer-events:none;z-index:50}
 .pm-aero .flyer .fit{position:absolute;inset:0;overflow:hidden}
 .pm-aero .flyer img{position:absolute;display:block}
-.pm-aero .below{position:relative;z-index:4;background:var(--pale);color:var(--ink)}
+.pm-aero .below{display:none;position:relative;z-index:4;background:var(--pale);color:var(--ink)}
 .pm-aero.pre .giant .ch{transform:translateY(105%)}
 .pm-aero.pre .shoe,.pm-aero.pre .shadow,.pm-aero.pre .acct,.pm-aero.pre .prod,.pm-aero.pre .desc,.pm-aero.pre .ship,.pm-aero.pre .act,.pm-aero.pre .arrow,.pm-aero.pre .th,.pm-aero.pre .pill{opacity:0}
 .pm-aero.pre .arrow,.pm-aero.pre .th{transform:scale(.55)}
 .pm-aero.pre .pill{clip-path:inset(60% 0 0 0 round 999px)}
 @media (max-width:820px),(max-aspect-ratio:1/1){
-  .pm-aero{overflow:auto}
+  .pm-aero{overflow:visible}
   .pm-aero .au{--u:min(calc(100vw/430),calc(100svh/860))!important}
-  .pm-aero .stage{position:relative!important;min-height:100svh;height:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto calc(330*var(--u)) auto auto auto auto;padding:calc(20*var(--u)) calc(20*var(--u)) calc(26*var(--u));row-gap:calc(10*var(--u));align-content:start;overflow:visible}
-  .pm-aero .stage>*,.pm-aero .acts>.act{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important}
+  .pm-aero .stage{position:relative!important;min-height:auto;height:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto calc(330*var(--u)) auto auto auto auto;padding:calc(20*var(--u)) calc(20*var(--u)) calc(26*var(--u));row-gap:calc(10*var(--u));align-content:start;overflow:visible}
+  .pm-aero .stage>*{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important}
+  .pm-aero .acts>.act{position:relative!important}
+  /* Hero box fills its grid row; children absolutely positioned inside it. */
+  .pm-aero .hero{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:100%!important;height:calc(330*var(--u))!important;transform:none!important}
+  .pm-aero .hero>*{position:absolute!important}
+  .pm-aero .giant{left:50%!important;top:44%!important;transform:translate(-50%,-50%)!important;font-size:calc(74*var(--u)*var(--gk,1))!important;--gy:44%}
+  .pm-aero .shoeWrap{left:50%!important;top:47%!important;transform:translate(-50%,-50%)!important;--sw:calc(330*var(--u));width:var(--sw)!important;height:calc(var(--sw)/var(--box-ar))!important}
+  .pm-aero .shadow{left:50%!important;top:90%!important;bottom:auto!important;right:auto!important;width:calc(300*var(--u))!important;transform:translate(-50%,-50%)!important}
+  .pm-aero .below{display:block}
+  html.aero-lock,html.aero-lock body{overflow:visible;height:auto}
   .pm-aero .rail{--vis:5;--tw:calc(46*var(--u));--tg:calc(8*var(--u));--rp:calc(12*var(--u))}
   .pm-aero .pill{width:calc(46*var(--u));height:calc(84*var(--u));margin-top:calc(-51*var(--u));border-radius:calc(23*var(--u))}
   .pm-aero .pill .glyph{width:calc(20*var(--u));height:calc(20*var(--u));bottom:calc(10*var(--u))}
@@ -3204,7 +3218,6 @@ ${(['bgA','bgB','bgDeep','glow','ink','sub','esp','gold','burnt','tip','pale','s
   .pm-aero .pill .lab{font-size:calc(13*var(--u));top:calc(100% + 4*var(--u))}
   .pm-aero .th.on{transform:translateY(calc(-17*var(--u)))!important}
   .pm-aero .bar{width:calc(200*var(--u))}
-  .pm-aero .giant{font-size:calc(74*var(--u)*var(--gk,1))!important}
   .pm-aero .acts{display:flex;justify-content:space-between;width:100%}
 }
 @media (prefers-reduced-motion:reduce){.pm-aero *{transition:none!important;animation:none!important}.pm-aero .shoe,.pm-aero .giant .ch,.pm-aero .shadow,.pm-aero .acct,.pm-aero .prod,.pm-aero .desc,.pm-aero .ship,.pm-aero .act,.pm-aero .arrow,.pm-aero .th,.pm-aero .pill{opacity:1!important;transform:none!important}.pm-aero .pill{clip-path:none!important}}
@@ -3283,6 +3296,7 @@ function AeroDriftTheme({ S }: { S: any }) {
   const mxT = useRef(0), myT = useRef(0), mx = useRef(0), my = useRef(0)
   const introDone = useRef(false)
   const autoTimer = useRef<number|null>(null)
+  const rafId = useRef<number>(-1)
   const busy = useRef(false)
 
   const [idx, setIdx] = useState(5)           // start: #06 Ember
@@ -3462,7 +3476,16 @@ function AeroDriftTheme({ S }: { S: any }) {
     applyTheme(5, true)
     setGiant(shoes[5]?.model || c.headerLabel)
     window.addEventListener('resize', computeU)
-    return () => window.removeEventListener('resize', computeU)
+    // Body scroll lock for desktop stage; mobile unlocks via media query in CSS.
+    const isSmall = () => window.matchMedia('(max-width:820px),(max-aspect-ratio:1/1)').matches
+    const refreshLock = () => document.documentElement.classList.toggle('aero-lock', !isSmall())
+    refreshLock()
+    window.addEventListener('resize', refreshLock)
+    return () => {
+      window.removeEventListener('resize', computeU)
+      window.removeEventListener('resize', refreshLock)
+      document.documentElement.classList.remove('aero-lock')
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -3505,32 +3528,56 @@ function AeroDriftTheme({ S }: { S: any }) {
       const pill = pillRef.current
       if (pill) pill.animate([{ clipPath:'inset(60% 0 0 0 round 999px)' }, { clipPath:'inset(0 round 999px)' }], { duration:700, delay:980, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' })
       setTimeout(() => {
+        if (cancelIntro.current) return
         introDone.current = true
+        el.classList.remove('pre')
         // Autoplay every 4200ms.
         autoTimer.current = window.setInterval(() => {
           if (busy.current) return
           const next = (idx + 1) % shoes.length
           go(next > idx ? 1 : -1)
         }, 4200)
-        // rAF loop for parallax + bob.
-        let t0 = performance.now(), running = true
+        // rAF loop for pointer parallax + bob on hero children and info column.
+        let t0 = performance.now()
         const tick = (t: number) => {
-          if (!running) return
+          if (rafId.current === -1) return
           const dt = (t - t0)/1000
           mx.current += (mxT.current - mx.current)*0.07
           my.current += (myT.current - my.current)*0.07
-          if (!small && floatRef.current) {
+          const isSmall = window.matchMedia('(max-width:820px),(max-aspect-ratio:1/1)').matches
+          if (!isSmall && floatRef.current) {
             const bob = Math.sin(dt*2*Math.PI/4.2)
-            floatRef.current.style.transform = `translate3d(${mx.current*8}px,${bob*-7}px,0) rotateY(${mx.current*9}deg) rotateX(${-my.current*5}deg)`
+            const d = parseFloat(floatRef.current.dataset.d || '4')
+            floatRef.current.style.transform = `translate3d(${mx.current*1.5*d}px,${bob*-5 - my.current*d}px,0) rotateY(${mx.current*3}deg) rotateX(${-my.current*3}deg)`
           }
-          if (shadowRef.current && !small) {
+          // Giant name shifts slightly (shallower depth, smaller multiplier).
+          const giant = el.querySelector<HTMLElement>('.giant')
+          if (!isSmall && giant) {
+            giant.style.setProperty('--gx', `calc(50% + ${mx.current*2}px)`)
+            giant.style.setProperty('--gy', `calc(12% + ${my.current*2}px)`)
+          } else if (giant) {
+            giant.style.removeProperty('--gx'); giant.style.removeProperty('--gy')
+          }
+          if (shadowRef.current && !isSmall) {
             const bob = Math.sin(dt*2*Math.PI/4.2)
-            shadowRef.current.style.transform = `translate(-50%,-50%) scale(${1 + bob*0.05},1)`
+            shadowRef.current.style.transform = `translate(-50%,-50%) scale(${1 + bob*0.04},1)`
           }
-          requestAnimationFrame(tick)
+          // Generic .px parallax: elements with data-d shift by d*pointer.
+          if (!isSmall) {
+            el.querySelectorAll<HTMLElement>('.px').forEach(n => {
+              const d = parseFloat(n.dataset.d || '0')
+              if (!d) return
+              // Skip elements with their own transform management.
+              if (n === floatRef.current) return
+              if (n.classList.contains('giant')) return
+              n.style.transform = `translate3d(${mx.current*d*0.6}px,${my.current*d*0.6}px,0)`
+            })
+          } else {
+            el.querySelectorAll<HTMLElement>('.px').forEach(n => { n.style.transform = '' })
+          }
+          rafId.current = requestAnimationFrame(tick)
         }
-        requestAnimationFrame(tick)
-        return () => { running = false }
+        rafId.current = requestAnimationFrame(tick)
       }, 1700)
     }
     // Wait for fonts.load + one hero image decode, up to 2.5s.
@@ -3544,7 +3591,11 @@ function AeroDriftTheme({ S }: { S: any }) {
         img.src = hf(shoes[5].src, 1600)
       }),
     ]).then(() => { clearTimeout(t); clearTimeout(failsafe); start() })
-    return () => { clearTimeout(t); clearTimeout(failsafe); stopAuto(); started = true; cancelIntro.current = true }
+    return () => {
+      clearTimeout(t); clearTimeout(failsafe); stopAuto(); started = true; cancelIntro.current = true
+      if (rafId.current !== -1) { cancelAnimationFrame(rafId.current); rafId.current = -1 }
+      document.documentElement.classList.remove('aero-lock')
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -3730,37 +3781,37 @@ function AeroDriftTheme({ S }: { S: any }) {
           </div>
         </aside>
 
-        {/* Giant name */}
-        <div ref={giantRef} className="giant c px" aria-label={c.headerLabel} data-d={14} style={{ ['--gk' as any]: gk }} />
-
-        {/* Shadow */}
-        <div ref={shadowRef} className="shadow c" />
-
-        {/* Shoe wrap with all 12 slots */}
-        <div className="shoeWrap c" data-d={14}>
-          <div ref={floatRef} className="shoeFloat">
-            {shoes.map((s, i) => {
-              const isCurrent = i === idx
-              const isExit = animatingShoe && animatingShoe.i === i
-              const slotStyle: React.CSSProperties = { opacity: isCurrent ? 1 : 0 }
-              if (!isCurrent && !isExit) slotStyle.display = 'none'
-              // contain inside the box based on aspect
-              const ar = ars[i]
-              const inner: React.CSSProperties = ar >= boxAr
-                ? { position:'absolute', inset:'auto 0 0 0', width:'100%', height:`${boxAr/ar*100}%`, overflow:'hidden' }
-                : { position:'absolute', left:'50%', top:'50%', transform:'translate(-50%,-50%)', height:'100%', width:`${ar/boxAr*100}%`, overflow:'hidden' }
-              return (
-                <div key={s.id} ref={el => { shoeSlotsRef.current[i] = el }} className="shoe" style={slotStyle}>
-                  <div style={{ position:'absolute', inset:0 }}>
-                    <div style={inner}>
-                      {hasCatalogue
-                        ? <img src={s.images?.[0] || s.image_url || s.src} alt={s.model} style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'contain' }} />
-                        : <FitCrop shoe={s} />}
+        {/* Hero row — giant name, shadow and shoe layer absolutely inside this box on all layouts */}
+        <div className="hero c" style={{ ['--x' as any]: 700, ['--y' as any]: 420 }} aria-hidden>
+          {/* Giant name */}
+          <div ref={giantRef} className="giant px" aria-label={c.headerLabel} data-d={14} style={{ ['--gk' as any]: gk, ['--x' as any]:700, ['--y' as any]:372 }} />
+          {/* Shadow */}
+          <div ref={shadowRef} className="shadow" style={{ ['--x' as any]:700, ['--y' as any]:556 }} />
+          {/* Shoe wrap */}
+          <div className="shoeWrap" data-d={14} style={{ ['--x' as any]:695, ['--y' as any]:362 }}>
+            <div ref={floatRef} className="shoeFloat">
+              {shoes.map((s, i) => {
+                const isCurrent = i === idx
+                const isExit = animatingShoe && animatingShoe.i === i
+                const slotStyle: React.CSSProperties = { opacity: isCurrent ? 1 : 0 }
+                if (!isCurrent && !isExit) slotStyle.display = 'none'
+                const ar = ars[i]
+                const inner: React.CSSProperties = ar >= boxAr
+                  ? { position:'absolute', inset:'auto 0 0 0', width:'100%', height:`${boxAr/ar*100}%`, overflow:'hidden' }
+                  : { position:'absolute', left:'50%', top:'50%', transform:'translate(-50%,-50%)', height:'100%', width:`${ar/boxAr*100}%`, overflow:'hidden' }
+                return (
+                  <div key={s.id} ref={el => { shoeSlotsRef.current[i] = el }} className="shoe" style={slotStyle}>
+                    <div style={{ position:'absolute', inset:0 }}>
+                      <div style={inner}>
+                        {hasCatalogue
+                          ? <img src={s.images?.[0] || s.image_url || s.src} alt={s.model} style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'contain' }} />
+                          : <FitCrop shoe={s} />}
+                      </div>
                     </div>
                   </div>
-                </div>
-              )
-            })}
+                )
+              })}
+            </div>
           </div>
         </div>
 
