@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useOptionalStoreLocale } from '@/lib/storeLocale'
 
 /* =====================================================================
@@ -19,7 +19,7 @@ import { useOptionalStoreLocale } from '@/lib/storeLocale'
    and the editor's field schema (so EVERYTHING in a theme is editable).
    ===================================================================== */
 
-type ThemeId = 'spike-premium' | 'shoe-app-premium' | 'trenzo-luxury' | 'sleek-beige' | 'sleek-dark' | 'sleek-editorial' | 'saffron-table' | 'atelier-bloom' | 'mono-market' | 'noir-gilt' | 'kicks-3d' | 'vert-slide'
+type ThemeId = 'spike-premium' | 'shoe-app-premium' | 'trenzo-luxury' | 'sleek-beige' | 'sleek-dark' | 'sleek-editorial' | 'saffron-table' | 'atelier-bloom' | 'mono-market' | 'noir-gilt' | 'kicks-3d' | 'vert-slide' | 'aero-drift'
 
 /* ----------------------------- product helpers ----------------------------- */
 function toList(v: any): string[] {
@@ -241,11 +241,21 @@ const EXTRA: Record<ThemeId, Section> = {
     t('verticalLabel', 'Label shown inside the vertical dark tab (e.g. SHOP)'),
     { key: 'features', label: 'Feature strip under hero CTA', type: 'list', max: 4, items: [{ key: 'title', label: 'Title' }, { key: 'desc', label: 'Description', multiline: true }] },
   ] },
+  'aero-drift': { id: 'aero', label: 'Stage & specs', sub: 'Member badge, product specs and free-shipping bar', fields: [
+    t('memberLabel', 'Member tier label (e.g. GOLD)'),
+    t('modelLabel', 'Spec block title (e.g. SNEAKERS)'),
+    { key: 'specs', label: 'Hexagon spec chips', type: 'list', max: 3, items: [{ key: 'title', label: 'Title (e.g. Plushfoam sole)' }, { key: 'label', label: 'Tag (e.g. CUSHION)' }] },
+    t('priceFull', 'Full price label', { half: true, placeholder: '150' }),
+    t('shipLabel', 'Free-shipping label', { half: true, placeholder: 'free shipping' }),
+    t('sizeKey', 'Size-guide key (single letter)', { placeholder: 'X' }),
+    t('wishKey', 'Wishlist key', { placeholder: 'Y' }),
+    t('bagKey', 'Add-to-bag key', { placeholder: 'B' }),
+  ] },
 }
 
 export function buildSchema(themeId: string): Section[] {
   const id = (EXTRA[themeId as ThemeId] ? themeId : 'spike-premium') as ThemeId
-  const second = ['sleek-beige', 'sleek-editorial', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'noir-gilt', 'kicks-3d', 'vert-slide'].includes(id)
+  const second = ['sleek-beige', 'sleek-editorial', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'noir-gilt', 'kicks-3d', 'vert-slide', 'aero-drift'].includes(id)
   const hero: Section = { id: 'hero', label: 'Hero', sub: 'Headline, buttons and header image', fields: heroFields([], second) }
   return [BRAND, hero, EXTRA[id], HIGHLIGHTS, COLLECTION, PRODUCT, CART, SOCIALS, FOOTER]
 }
@@ -373,6 +383,21 @@ const DEFAULTS: Record<ThemeId, Record<string, any>> = {
     features: [{ title: 'Free shipping', desc: 'On orders over Rs. 3,000.' }, { title: 'Cash on delivery', desc: 'Pay when your parcel arrives.' }, { title: '7-day exchanges', desc: 'Not quite right? We will swap it.' }, { title: 'Soft fabrics', desc: 'Breathable cottons, washed linens.' }],
     collectionTitle: 'The Collection', collectionSubtitle: 'Hover a card to see more', brands: ['All', 'New', 'Bestseller', 'Sale'],
     footerAbout: 'Soft colours, considered shapes and easy pieces for everyday life. Designed in Pakistan, made carefully.', showStats: false,
+  },
+  'aero-drift': {
+    accent: '#FF8A3C', headerLabel: 'AERO', announcement: 'FEATHERLIGHT • FREE SHIPPING • CASH ON DELIVERY',
+    heroBadge: 'FEATHERLIGHT KNIT', heroTitle: 'Built for\nlong runs\nand everyday\ncity miles.', heroSubtitle: 'Featherlight knit upper on a sculpted foam sole. Pick your colourway, tap to add, and it is on its way.',
+    ctaText: 'Shop the drop', secondaryCta: 'View bag', featuredLabel: 'FEATURED',
+    memberLabel: 'GOLD', modelLabel: 'SNEAKERS',
+    specs: [{ title: 'Plushfoam sole', label: 'CUSHION' }, { title: 'Breathable knit', label: 'UPPER' }, { title: 'Recycled laces', label: 'ECO' }],
+    priceFull: '150', shipLabel: 'free shipping', sizeKey: 'X', wishKey: 'Y', bagKey: 'B',
+    collectionTitle: 'The full line-up', collectionSubtitle: 'Swipe, scroll or tap to explore every colourway',
+    brands: ['All', 'New', 'Running', 'Lifestyle', 'Sale'],
+    footerAbout: 'Performance sneakers and everyday essentials delivered across Pakistan with cash on delivery.',
+    deliveryNote: 'Ships within 24 hours. Cash on delivery available nationwide.',
+    returnNote: '7-day easy returns on unworn pairs with the box intact.',
+    showStats: true,
+    stats: [{ value: '2.2k+', label: 'Orders' }, { value: '4.9★', label: 'Rating' }, { value: 'COD', label: 'Available' }],
   },
 }
 
@@ -3007,6 +3032,475 @@ function VertSlideTheme({ S }: { S: any }) {
   )
 }
 
+/* ---------- AeroDriftTheme (warm gradient product-stage premium theme) ---------- */
+const AERO_SKIN: Skin = {
+  root: 'bg-[#EC8961] text-[#2A1A14]',
+  panel: 'bg-[#FFFDF8] text-[#2A1A14] rounded-[28px] shadow-[0_40px_80px_-30px_rgba(120,40,14,0.45)]',
+  drawer: 'bg-[#FFFDF8] text-[#2A1A14] border-l border-[#78280E]/15',
+  scrim: 'bg-[#2A1A14]/55 backdrop-blur-sm',
+  muted: 'text-[#5A3426]/85', line: 'border-[#78280E]/15', soft: 'bg-[#FBCDAA]/35',
+  chip: 'border border-white/50 bg-white/40 text-[#2A1A14] hover:bg-white', chipOn: 'bg-[#3A1D0E] text-[#FCE4D4] border-[#3A1D0E]', chipR: 'rounded-full',
+  btn: 'bg-[#3A1D0E] text-[#F6A35C] rounded-full font-extrabold hover:bg-[#2A1A14]', btnAlt: 'bg-white/85 text-[#3A1D0E] rounded-full font-bold hover:bg-white',
+  input: 'bg-white/80 border border-white/50 rounded-full text-[#2A1A14] focus:border-[#3A1D0E]',
+  title: 'font-black tracking-[-0.05em] [font-family:var(--aero-display)]', dock: 'bg-[#FFFDF8]/95 backdrop-blur border-[#78280E]/15',
+}
+
+const AERO_PALETTES = [
+  { bgA:'#EC8961', bgB:'#FBCDAA', bgDeep:'#CD5C34', glow:'#FFE2C8', ink:'#2A1A14', sub:'#5A3426', esp:'#3A1D0E', gold:'#F6A35C', burnt:'#C2461A', tip:'#FF8A3C', pale:'#FCE4D4', sh:'#78280E', disc:'#F4E9E2', keyInk:'#2A1A14', hexS:'#3A1D0E' },
+  { bgA:'#D2A47A', bgB:'#F4DEC4', bgDeep:'#B07E52', glow:'#FFF0DE', ink:'#3B2416', sub:'#6A4630', esp:'#3B2416', gold:'#E8BE8C', burnt:'#7A4A2A', tip:'#C98A55', pale:'#FBEBDA', sh:'#5A3418', disc:'#F6ECE2', keyInk:'#3B2416', hexS:'#3B2416' },
+  { bgA:'#E9705F', bgB:'#FCCBC0', bgDeep:'#C94A3C', glow:'#FFE4DC', ink:'#4A1410', sub:'#7A2C24', esp:'#4A1410', gold:'#FF9C88', burnt:'#B8322A', tip:'#FF6F5B', pale:'#FDE3DC', sh:'#7A1E14', disc:'#FAEAE6', keyInk:'#4A1410', hexS:'#4A1410' },
+  { bgA:'#E99CB1', bgB:'#FBDDE6', bgDeep:'#CC6F8A', glow:'#FFF0F4', ink:'#4A1626', sub:'#7A3A4E', esp:'#4A1626', gold:'#F7A9BE', burnt:'#D0607A', tip:'#E57D98', pale:'#FDEAF0', sh:'#6E2238', disc:'#FBEFF3', keyInk:'#4A1626', hexS:'#4A1626' },
+  { bgA:'#B5586B', bgB:'#EDB5C0', bgDeep:'#8E3446', glow:'#F8DDE3', ink:'#3A0E18', sub:'#5E2232', esp:'#3A0E18', gold:'#F3C3C8', burnt:'#6E1F2E', tip:'#D9707F', pale:'#F6DCE1', sh:'#4A0E1C', disc:'#F6E8EB', keyInk:'#3A0E18', hexS:'#3A0E18' },
+  { bgA:'#AA97DD', bgB:'#E8DFF8', bgDeep:'#8670C4', glow:'#F6F1FF', ink:'#2A1E52', sub:'#4C3E7A', esp:'#2A1E52', gold:'#C9B8F2', burnt:'#6A4FB8', tip:'#9A80E0', pale:'#F1ECFC', sh:'#2A1E52', disc:'#F1ECFA', keyInk:'#2A1E52', hexS:'#2A1E52' },
+  { bgA:'#22305E', bgB:'#3E5191', bgDeep:'#141D3E', glow:'#5468A8', ink:'#F4EFE2', sub:'#B9C0D8', esp:'#1D2C5A', gold:'#F4C430', burnt:'#F4C430', tip:'#F4C430', pale:'#F4D35E', sh:'#05091A', disc:'#E9ECF4', keyInk:'#1D2C5A', hexS:'#F4C430' },
+]
+
+const AERO_CSS = `
+.pm-aero{font-family:'Inter',system-ui,sans-serif;--aero-display:'Space Grotesk',system-ui,sans-serif;overflow:hidden}
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;600;800;900&display=swap');
+.pm-aero .stage{position:fixed;inset:0;overflow:hidden;
+  background:
+    radial-gradient(60% 38% at 50% 0%, color-mix(in srgb,var(--aero-bgDeep) 28%,transparent), color-mix(in srgb,var(--aero-bgDeep) 0%,transparent) 70%),
+    radial-gradient(75% 22% at 50% 60%, color-mix(in srgb,var(--aero-glow) 55%,transparent), color-mix(in srgb,var(--aero-glow) 0%,transparent) 75%),
+    linear-gradient(180deg,var(--aero-bgA) 0%,color-mix(in oklab,var(--aero-bgA) 88%,var(--aero-bgB)) 22%,color-mix(in oklab,var(--aero-bgA) 60%,var(--aero-bgB)) 40%,color-mix(in oklab,var(--aero-bgA) 18%,var(--aero-bgB)) 52%,var(--aero-bgB) 58%,color-mix(in oklab,var(--aero-bgA) 35%,var(--aero-bgB)) 68%,color-mix(in oklab,var(--aero-bgA) 75%,var(--aero-bgB)) 82%,color-mix(in oklab,var(--aero-bgA) 92%,var(--aero-bgDeep)) 100%);
+}
+@property --aero-bgA{syntax:'<color>';inherits:false;initial-value:#EC8961}
+@property --aero-bgB{syntax:'<color>';inherits:false;initial-value:#FBCDAA}
+@property --aero-bgDeep{syntax:'<color>';inherits:false;initial-value:#CD5C34}
+@property --aero-glow{syntax:'<color>';inherits:false;initial-value:#FFE2C8}
+@property --aero-ink{syntax:'<color>';inherits:false;initial-value:#2A1A14}
+@property --aero-sub{syntax:'<color>';inherits:false;initial-value:#5A3426}
+@property --aero-esp{syntax:'<color>';inherits:false;initial-value:#3A1D0E}
+@property --aero-gold{syntax:'<color>';inherits:false;initial-value:#F6A35C}
+@property --aero-burnt{syntax:'<color>';inherits:false;initial-value:#C2461A}
+@property --aero-tip{syntax:'<color>';inherits:false;initial-value:#FF8A3C}
+@property --aero-pale{syntax:'<color>';inherits:false;initial-value:#FCE4D4}
+@property --aero-sh{syntax:'<color>';inherits:false;initial-value:#78280E}
+@property --aero-disc{syntax:'<color>';inherits:false;initial-value:#F4E9E2}
+.pm-aero{--tdur:1.1s;--tease:cubic-bezier(.45,0,.25,1);transition:--aero-bgA var(--tdur) var(--tease),--aero-bgB var(--tdur) var(--tease),--aero-bgDeep var(--tdur) var(--tease),--aero-glow var(--tdur) var(--tease),--aero-ink var(--tdur) var(--tease),--aero-sub var(--tdur) var(--tease),--aero-esp var(--tdur) var(--tease),--aero-gold var(--tdur) var(--tease),--aero-burnt var(--tdur) var(--tease),--aero-tip var(--tdur) var(--tease),--aero-pale var(--tdur) var(--tease),--aero-sh var(--tdur) var(--tease),--aero-disc var(--tdur) var(--tease)}
+.pm-aero .aero-u{--u:min(calc(100vw/1440),calc(100vh/900))}
+.pm-aero .aero-c{position:absolute;left:calc(50% + (var(--x) - 720)*var(--u));top:calc(50% + (var(--y) - 450)*var(--u))}
+.pm-aero .aero-tl{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u))}
+.pm-aero .aero-tr{position:absolute;right:calc((1440 - var(--x))*var(--u));top:calc(var(--y)*var(--u))}
+.pm-aero .aero-bl{position:absolute;left:calc(var(--x)*var(--u));bottom:calc((900 - var(--y))*var(--u))}
+.pm-aero .aero-br{position:absolute;right:calc((1440 - var(--x))*var(--u));bottom:calc((900 - var(--y))*var(--u))}
+.pm-aero .aero-bc{position:absolute;left:calc(50% + (var(--x) - 720)*var(--u));bottom:calc((900 - var(--y))*var(--u))}
+.pm-aero .giant{--x:700;--y:372;transform:translate(-50%,-50%);font-weight:900;font-size:calc(175*var(--u)*var(--gk,1));letter-spacing:-.05em;line-height:1;color:#fff;white-space:nowrap;display:flex;z-index:1;pointer-events:none;font-family:var(--aero-display)}
+.pm-aero .giant .w{display:inline-flex;overflow:hidden;padding:0 .02em .06em;margin-bottom:-.06em}
+.pm-aero .giant .sp{width:1.1em}
+.pm-aero .giant .ch{display:inline-block;will-change:transform}
+.pm-aero .shoeWrap{--x:695;--y:362;--sw:calc(452*var(--u));width:var(--sw);height:calc(370*var(--u));transform:translate(-50%,-50%);z-index:2;perspective:calc(1400*var(--u))}
+.pm-aero .shoeFloat{position:absolute;inset:0;transform-style:preserve-3d}
+.pm-aero .shoe{position:absolute;inset:0}
+.pm-aero .shadow{--x:700;--y:556;width:calc(430*var(--u));height:calc(34*var(--u));transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--aero-sh) 34%,transparent),color-mix(in srgb,var(--aero-sh) 12%,transparent) 60%,transparent);z-index:1;filter:blur(calc(3*var(--u)))}
+.pm-aero .hex{position:relative;display:inline-grid;place-items:center;flex:none;color:var(--aero-keyInk)}
+.pm-aero .hex>svg.hx{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 calc(2.5*var(--u)) 0 color-mix(in srgb,var(--aero-tip) 55%,transparent))}
+.pm-aero .hex>*:not(svg.hx){position:relative}
+.pm-aero .hex .ico{width:42%;height:42%;color:var(--aero-keyInk)}
+.pm-aero .acct{--x:55;--y:24;display:flex;align-items:center;gap:calc(16*var(--u));z-index:3}
+.pm-aero .acct .hex{width:calc(70*var(--u));height:calc(78*var(--u))}
+.pm-aero .acct .hex .av{position:relative;width:62%;margin-top:calc(2*var(--u))}
+.pm-aero .av .fit{position:relative;width:100%;padding-top:100%}
+.pm-aero .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.pm-aero .acct .lbl{font-size:calc(16.5*var(--u));font-weight:600;line-height:1.1;letter-spacing:-.01em}
+.pm-aero .acct .num{font-size:calc(23*var(--u));font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.pm-aero .gold{margin-left:calc(16*var(--u));align-self:flex-start;margin-top:calc(16*var(--u));background:var(--aero-esp);color:var(--aero-gold);font-weight:800;font-size:calc(14.5*var(--u));letter-spacing:.02em;padding:calc(5*var(--u)) calc(13*var(--u));border-radius:calc(9*var(--u));box-shadow:0 calc(2.5*var(--u)) 0 color-mix(in srgb,var(--aero-tip) 60%,transparent)}
+.pm-aero .prod{--x:1388;--y:26;display:flex;flex-direction:column;align-items:flex-end;z-index:3}
+.pm-aero .cat{font-size:calc(38*var(--u));font-weight:900;letter-spacing:-.005em;color:var(--aero-pale);line-height:1;font-family:var(--aero-display)}
+.pm-aero .plist{margin-top:calc(26*var(--u));display:flex;flex-direction:column;gap:0;width:calc(240*var(--u))}
+.pm-aero .row{display:flex;align-items:center;gap:calc(14*var(--u))}
+.pm-aero .row.f{padding-left:calc(42*var(--u))}
+.pm-aero .row .hex{width:calc(58*var(--u));height:calc(64*var(--u))}
+.pm-aero .row.head .hex{width:calc(64*var(--u));height:calc(71*var(--u))}
+.pm-aero .row.head .hex b{font-size:calc(19*var(--u));font-weight:800}
+.pm-aero .row .t{font-size:calc(17.5*var(--u));font-weight:700;letter-spacing:-.01em;line-height:1.15;white-space:nowrap}
+.pm-aero .row.head .t{font-size:calc(25*var(--u));font-weight:700}
+.pm-aero .row .s{font-size:calc(12*var(--u));font-weight:600;letter-spacing:.16em;color:var(--aero-sub);margin-top:calc(3*var(--u));white-space:nowrap}
+.pm-aero .sel{--x:720;--y:604;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(26*var(--u));z-index:3}
+.pm-aero .arrow{width:calc(38*var(--u));height:calc(38*var(--u));border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 calc(4*var(--u)) calc(14*var(--u)) color-mix(in srgb,var(--aero-sh) 16%,transparent);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.pm-aero .arrow:hover{transform:scale(1.1)}
+.pm-aero .arrow svg{width:42%;height:42%}
+.pm-aero .rail{--vis:7;--tw:calc(82*var(--u));--tg:calc(22*var(--u));width:calc(var(--vis)*var(--tw) + (var(--vis)-1)*var(--tg) + 2*var(--rp));--rp:calc(18*var(--u));padding:calc(64*var(--u)) var(--rp) calc(52*var(--u));margin:calc(-64*var(--u)) 0 calc(-52*var(--u));overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--rp),#000 calc(100% - var(--rp)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--rp),#000 calc(100% - var(--rp)),transparent 100%)}
+.pm-aero .track{position:relative;display:flex;gap:var(--tg);width:max-content;transition:transform .9s cubic-bezier(.22,1,.36,1);will-change:transform}
+.pm-aero .pill{position:absolute;left:0;top:50%;width:calc(82*var(--u));height:calc(126*var(--u));margin-top:calc(-71*var(--u));border-radius:calc(41*var(--u));background:#fff;box-shadow:0 calc(8*var(--u)) calc(22*var(--u)) color-mix(in srgb,var(--aero-sh) 18%,transparent);will-change:transform}
+.pm-aero .pill .glyph{position:absolute;left:50%;bottom:calc(16*var(--u));width:calc(30*var(--u));height:calc(30*var(--u));transform:translateX(-50%);border-radius:50%;background:var(--aero-esp);display:grid;place-items:center}
+.pm-aero .pill .glyph i{width:calc(12*var(--u));height:calc(12*var(--u));border-radius:50%;border:calc(3.4*var(--u)) solid var(--aero-gold)}
+.pm-aero .pill .lab{position:absolute;left:50%;top:calc(100% + 7*var(--u));transform:translateX(-50%);font-weight:700;font-size:calc(18*var(--u));letter-spacing:-.01em;white-space:nowrap}
+.pm-aero .th{position:relative;width:calc(82*var(--u));height:calc(82*var(--u));border-radius:50%;flex:none;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.pm-aero .th .disc{position:absolute;inset:0;border-radius:50%;background:var(--aero-disc);border:calc(5*var(--u)) solid #fff;box-shadow:0 calc(6*var(--u)) calc(16*var(--u)) color-mix(in srgb,var(--aero-sh) 16%,transparent);overflow:hidden;transition:transform .45s cubic-bezier(.34,1.56,.64,1),background-color .5s}
+.pm-aero .th:hover .disc{transform:scale(1.07)}
+.pm-aero .th .mini{position:absolute;left:50%;top:50%;width:84%;transform:translate(-50%,-50%)}
+.pm-aero .th .mini .fit{position:relative;width:100%;padding-top:100%}
+.pm-aero .th .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pm-aero .th.on{transform:translateY(calc(-31*var(--u)))}
+.pm-aero .th.on .disc{border-color:#fff;background:var(--aero-disc);box-shadow:none;transform:scale(.88)}
+.pm-aero .th .dot{position:absolute;left:50%;top:calc(-15*var(--u));width:calc(9*var(--u));height:calc(9*var(--u));margin-left:calc(-4.5*var(--u));border-radius:50%;background:var(--aero-burnt);box-shadow:0 0 0 calc(3*var(--u)) rgba(255,255,255,.75);transition:opacity .3s}
+.pm-aero .th.on .dot{opacity:0}
+.pm-aero .desc{--x:56;--y:750;font-size:calc(16.5*var(--u));line-height:1.36;letter-spacing:-.005em;max-width:calc(360*var(--u))}
+.pm-aero .act{display:flex;align-items:center;gap:calc(12*var(--u));font-weight:600;font-size:calc(17*var(--u));letter-spacing:-.01em;white-space:nowrap;background:transparent;border:0;cursor:pointer;color:inherit;padding:0}
+.pm-aero .key{width:calc(36*var(--u));height:calc(36*var(--u));border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:calc(18*var(--u));color:var(--aero-keyInk);box-shadow:0 calc(3*var(--u)) calc(10*var(--u)) color-mix(in srgb,var(--aero-sh) 14%,transparent);flex:none;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.pm-aero .act:hover .key{transform:scale(1.1)}
+.pm-aero .a-size{--x:56;--y:832}
+.pm-aero .a-wish{--x:1022;--y:832}
+.pm-aero .a-bag{--x:1388;--y:832}
+.pm-aero .a-bag .key{position:relative;background:var(--aero-esp);color:var(--aero-gold)}
+.pm-aero .badge{position:absolute;right:calc(-6*var(--u));top:calc(-6*var(--u));min-width:calc(18*var(--u));height:calc(18*var(--u));border-radius:calc(9*var(--u));background:var(--aero-burnt);color:#fff;font-size:calc(11*var(--u));font-weight:800;display:grid;place-items:center;padding:0 calc(4*var(--u));transform:scale(0)}
+.pm-aero .ship{--x:513;--y:836;display:flex;align-items:center}
+.pm-aero .cube{width:calc(46*var(--u));height:calc(48*var(--u));margin-right:calc(12*var(--u))}
+.pm-aero .bar{position:relative;width:calc(228*var(--u));height:calc(38*var(--u));border-radius:calc(19*var(--u));background:#fff;padding:calc(3*var(--u));box-shadow:0 calc(3*var(--u)) calc(10*var(--u)) color-mix(in srgb,var(--aero-sh) 12%,transparent)}
+.pm-aero .bar .fill{position:relative;height:100%;width:var(--p,0%);border-radius:calc(16*var(--u));background:var(--aero-esp);overflow:hidden;transition:width 1s cubic-bezier(.22,1,.36,1)}
+.pm-aero .bar .fill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:calc(18*var(--u));background:var(--aero-tip);border-radius:0 calc(16*var(--u)) calc(16*var(--u)) 0}
+.pm-aero .bar .amt{position:absolute;right:calc(44*var(--u));top:50%;transform:translateY(-50%);color:#fff;font-weight:800;font-size:calc(17*var(--u));letter-spacing:-.01em;white-space:nowrap}
+.pm-aero .bar .amt em{font-style:normal;color:var(--aero-tip)}
+.pm-aero .free{display:flex;align-items:center;gap:calc(8*var(--u));margin-left:calc(16*var(--u));font-weight:600;font-size:calc(16*var(--u));white-space:nowrap}
+.pm-aero .free svg{width:calc(22*var(--u));height:calc(22*var(--u))}
+.pm-aero .flyer{position:fixed;left:0;top:0;pointer-events:none;z-index:50}
+.pm-aero .flyer .fit{position:absolute;width:100%;height:100%;padding-top:82%}
+.pm-aero .flyer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pm-aero .below{position:relative;z-index:4;background:var(--aero-pale);color:var(--aero-ink)}
+@media (max-width:820px),(max-aspect-ratio:1/1){
+  .pm-aero{overflow:auto}
+  .pm-aero .stage{position:relative!important;min-height:100svh;height:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto calc(330*var(--u)) auto auto auto auto;padding:calc(20*var(--u)) calc(20*var(--u)) calc(26*var(--u));row-gap:calc(10*var(--u));align-content:start}
+  .pm-aero .stage>*,.pm-aero .acts>.act{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important}
+}
+@media (prefers-reduced-motion:reduce){.pm-aero *{transition:none!important;animation:none!important}}
+`
+
+function AeroHex({ children, size = 58 }: { children: React.ReactNode; size?: number }) {
+  return (
+    <span className="hex" style={{ width: size, height: Math.round(size * 1.12) }}>
+      <svg className="hx" viewBox="0 0 100 112"><path d="M50 5 L93 30 L93 82 L50 107 L7 82 L7 30 Z" fill="#fff" stroke="var(--aero-hexS,#3A1D0E)" strokeWidth="8" strokeLinejoin="round" /></svg>
+      <span style={{ position: 'relative' }}>{children}</span>
+    </span>
+  )
+}
+
+function AeroDriftTheme({ S }: { S: any }) {
+  const { c, products } = S
+  const [idx, setIdx] = useState(0)
+  const [auto, setAuto] = useState(true)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const features: any[] = Array.isArray(c.specs) && c.specs.length ? c.specs : []
+  const heroProducts = useMemo(() => (products || []).slice(0, 7), [products])
+  const hero = heroProducts[idx] || products[0]
+  const cartKey = (c.bagKey || 'B').toUpperCase().charAt(0)
+  const wishKey = (c.wishKey || 'Y').toUpperCase().charAt(0)
+  const sizeKey = (c.sizeKey || 'X').toUpperCase().charAt(0)
+
+  const applyPalette = useCallback((i: number) => {
+    const pal = AERO_PALETTES[i % AERO_PALETTES.length]
+    const el = rootRef.current
+    if (!el || !pal) return
+    Object.entries(pal).forEach(([k, v]) => el.style.setProperty(`--aero-${k}`, v))
+  }, [])
+
+  useEffect(() => { applyPalette(idx) }, [idx, applyPalette])
+
+  useEffect(() => {
+    const el = rootRef.current
+    if (!el) return
+    const compute = () => {
+      const small = window.matchMedia('(max-width:820px),(max-aspect-ratio:1/1)').matches
+      const u = small
+        ? Math.min(window.innerWidth / 430, window.innerHeight / 860)
+        : Math.min(window.innerWidth / 1440, window.innerHeight / 900)
+      el.style.setProperty('--au', `${Math.max(1, u)}px`)
+      el.querySelectorAll<HTMLElement>('.aero-u').forEach(n => n.style.setProperty('--u', `${u}`))
+    }
+    compute()
+    window.addEventListener('resize', compute)
+    return () => window.removeEventListener('resize', compute)
+  }, [])
+
+  useEffect(() => {
+    if (!auto || heroProducts.length < 2) return
+    const t = setInterval(() => setIdx(i => (i + 1) % heroProducts.length), 4800)
+    return () => clearInterval(t)
+  }, [auto, heroProducts.length])
+
+  const onMove = (e: React.MouseEvent) => {
+    const el = rootRef.current
+    if (!el) return
+    const small = window.matchMedia('(max-width:820px),(max-aspect-ratio:1/1)').matches
+    if (small) return
+    const tx = e.clientX / window.innerWidth * 2 - 1
+    const ty = e.clientY / window.innerHeight * 2 - 1
+    el.style.setProperty('--mx', `${tx * 8}`)
+    el.style.setProperty('--my', `${ty * -7}`)
+    const sh = el.querySelector<HTMLElement>('.shoeFloat')
+    if (sh) sh.style.transform = `translate3d(${tx * 8}px,0,0) rotateY(${tx * 9}deg) rotateX(${-ty * 5}deg)`
+  }
+
+  const go = useCallback((d: number) => {
+    if (heroProducts.length < 2) return
+    setIdx(i => (i + d + heroProducts.length) % heroProducts.length)
+    setAuto(false)
+  }, [heroProducts.length])
+
+  const addToBag = useCallback((p: any) => {
+    if (!p) return
+    setAuto(false)
+    const st = p.stock === undefined ? 'in' : p.stock <= 0 ? 'out' : p.stock <= 5 ? 'low' : 'in'
+    if (st === 'out') { S.flash('Sorry, this colourway is sold out'); return }
+    if (p.sizes?.length || p.colors?.length) { S.openProduct(p); return }
+    S.addToCart(p, 1)
+    const wrap = rootRef.current?.querySelector<HTMLElement>('.shoeWrap')
+    const keyBtn = rootRef.current?.querySelector<HTMLElement>('.a-bag .key')
+    if (!wrap || !keyBtn || !(p.images?.[0] || p.image_url)) return
+    const src = p.images?.[0] || p.image_url
+    const s = wrap.getBoundingClientRect(), k = keyBtn.getBoundingClientRect()
+    const fl = document.createElement('div')
+    fl.className = 'flyer'
+    fl.style.width = s.width + 'px'; fl.style.height = s.height + 'px'
+    const fit = document.createElement('div'); fit.style.position='absolute'; fit.style.inset='0'; fit.style.paddingTop='82%'
+    const imgEl = document.createElement('img'); imgEl.src = src
+    Object.assign(imgEl.style, { position:'absolute', inset:'0', width:'100%', height:'100%', objectFit:'cover' })
+    fit.appendChild(imgEl); fl.appendChild(fit); document.body.appendChild(fl)
+    const x0 = s.left, y0 = s.top, x1 = k.left + k.width / 2 - s.width / 2, y1 = k.top + k.height / 2 - s.height / 2
+    const cx = (x0 + x1) / 2 + (x1 - x0) * .1, cy = Math.min(y0, y1) - 160
+    const kf: Keyframe[] = []
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 16, mt = 1 - t
+      const x = mt*mt*x0 + 2*mt*t*cx + t*t*x1, y = mt*mt*y0 + 2*mt*t*cy + t*t*y1
+      kf.push({ transform: `translate(${x}px,${y}px) scale(${1 - .9*t}) rotate(${-18*t}deg)`, opacity: t > .92 ? 0 : 1 })
+    }
+    const anim = fl.animate(kf, { duration: 950, easing: 'cubic-bezier(.45,0,.35,1)', fill: 'forwards' })
+    anim.onfinish = () => {
+      fl.remove()
+      const badge = rootRef.current?.querySelector<HTMLElement>('.a-bag .badge')
+      if (badge) {
+        badge.textContent = String(S.cartCount + 1)
+        badge.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 480, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' })
+      }
+      keyBtn.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28,.8)' }, { transform: 'scale(.9,1.1)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' })
+    }
+  }, [S])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') go(1)
+      else if (e.key === 'ArrowLeft') go(-1)
+      else if (e.key.length === 1 && e.key.toUpperCase() === cartKey) addToBag(hero)
+      else if (e.key.length === 1 && e.key.toUpperCase() === wishKey && hero) S.toggleWish(hero.id)
+      else if (e.key.length === 1 && e.key.toUpperCase() === sizeKey && hero) S.openProduct(hero)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [go, addToBag, cartKey, wishKey, sizeKey, hero, S])
+
+  let sx: number | null = null
+  const onDown = (e: React.PointerEvent) => { if (e.pointerType !== 'mouse') sx = e.clientX }
+  const onUp   = (e: React.PointerEvent) => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1) }
+
+  const railRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const pillRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const rail = railRef.current, track = trackRef.current, pill = pillRef.current
+    if (!rail || !track || !pill || heroProducts.length === 0) return
+    const thumbs = Array.from(track.querySelectorAll<HTMLElement>('.th'))
+    const place = () => {
+      const t = thumbs[idx]; if (!t) return
+      const cs = getComputedStyle(rail)
+      const view = rail.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      const max = Math.max(0, track.scrollWidth - view)
+      const off = Math.min(max, Math.max(0, t.offsetLeft + t.offsetWidth/2 - view/2))
+      track.style.transform = `translateX(${-off}px)`
+      const x = t.offsetLeft + t.offsetWidth/2 - pill.offsetWidth/2
+      pill.style.transform = `translateX(${x}px)`
+    }
+    place()
+    const ro = new ResizeObserver(place); ro.observe(rail); ro.observe(track)
+    window.addEventListener('resize', place)
+    return () => { ro.disconnect(); window.removeEventListener('resize', place) }
+  }, [idx, heroProducts.length])
+
+  return (
+    <div id="top" ref={rootRef} style={S.cssVars} className={`pm-aero relative min-h-screen ${AERO_SKIN.root}`} onPointerMove={onMove} onPointerDown={onDown} onPointerUp={onUp}>
+      <style>{PM_BASE_CSS + AERO_CSS}</style>
+      <div className="aero-u" />
+
+      <main className="stage aero-u pre" style={{ height: '100vh' }}>
+        <div className="acct aero-tl px" style={{ ['--x' as any]: 55, ['--y' as any]: 24 } as React.CSSProperties}>
+          <AeroHex size={70}>
+            <span className="av"><span className="fit">{S.profile?.business_name ? <Img src={S.heroImg} className="w-full h-full object-cover rounded-full" alt="" /> : <span className="absolute inset-0 grid place-items-center font-extrabold text-[16px] text-[var(--aero-keyInk)]">{S.initial}</span>}</span></span>
+          </AeroHex>
+          <div>
+            <div className="lbl">Member points</div>
+            <div className="num">{(c.stats?.[0]?.value || '2,230')}</div>
+          </div>
+          <span className="gold">{c.memberLabel}</span>
+        </div>
+
+        <aside className="prod aero-tr px" style={{ ['--x' as any]: 1388, ['--y' as any]: 26 } as React.CSSProperties}>
+          <div className="cat">{c.modelLabel}</div>
+          <div className="plist">
+            <div className="row head">
+              <AeroHex size={64}><b>{String(idx + 1).padStart(2, '0')}</b></AeroHex>
+              <div>
+                <div className="t">{hero?.name || c.headerLabel}</div>
+                <div className="s">{hero?.category ? hero.category.toUpperCase() : 'RUNNING'}</div>
+              </div>
+            </div>
+            {features.slice(0, 3).map((f: any, i: number) => (
+              <div key={i} className="row f">
+                <AeroHex size={58}>
+                  <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                    {i === 0 ? <path d="M7 18h10a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.1 9.1 4.5 4.5 0 0 0 7 18z"/> :
+                     i === 1 ? <g><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="15" cy="9" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="9" cy="15" r="1.6"/><circle cx="15" cy="15" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></g> :
+                     <><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z" fill="currentColor"/><path d="M5 19l8-8" stroke="#fff"/></>}
+                  </svg>
+                </AeroHex>
+                <div>
+                  <div className="t">{f.title}</div>
+                  <div className="s">{f.label}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </aside>
+
+        <div className="giant aero-c px" aria-label={c.headerLabel} style={{ ['--x' as any]: 700, ['--y' as any]: 372 } as React.CSSProperties}>
+          {String(c.headerLabel || 'AERO').toUpperCase().split(' ').map((w, wi) => (
+            <span key={wi}>
+              {wi > 0 && <span className="sp" />}
+              <span className="w">{[...w].map((ch, ki) => <span key={ki} className="ch">{ch}</span>)}</span>
+            </span>
+          ))}
+        </div>
+
+        <div className="shadow aero-c" style={{ ['--x' as any]: 700, ['--y' as any]: 556 } as React.CSSProperties} />
+        <div className="shoeWrap aero-c" style={{ ['--x' as any]: 695, ['--y' as any]: 362 } as React.CSSProperties}>
+          <div className="shoeFloat" style={{ transform: 'translate3d(0,0,0) rotateY(0) rotateX(0)' }}>
+            {heroProducts.map((p: any, i: number) => (
+              <div key={p.id} className="shoe" style={{ opacity: i === idx ? 1 : 0, transition: 'opacity .35s' }}>
+                <img src={p.images?.[0] || p.image_url} alt={p.name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="sel aero-c px" role="group" aria-label="Colourways" onMouseEnter={() => setAuto(false)} style={{ ['--x' as any]: 720, ['--y' as any]: 604 } as React.CSSProperties}>
+          <button type="button" className="arrow" onClick={() => go(-1)} aria-label="Previous">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div className="rail" ref={railRef}>
+            <div className="track" ref={trackRef}>
+              <div className="pill" ref={pillRef}>
+                <span className="glyph"><i /></span>
+                <span className="lab">Select</span>
+              </div>
+              {heroProducts.map((p: any, i: number) => {
+                const img = p.images?.[0] || p.image_url
+                return (
+                  <button key={p.id} type="button" className={`th ${i === idx ? 'on' : ''}`} onClick={() => { setAuto(false); setIdx(i) }} aria-label={p.name}>
+                    <span className="disc">
+                      <span className="mini"><span className="fit"><img src={`${img}?w=240&q=80&fm=webp`} alt="" onError={(e) => { (e.currentTarget as HTMLImageElement).src = img }} style={{ position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover' }}/></span></span>
+                    </span>
+                    {i === 0 && <span className="dot" />}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <button type="button" className="arrow" onClick={() => go(1)} aria-label="Next">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <p className="desc aero-bl px" style={{ ['--x' as any]: 56, ['--y' as any]: 750 } as React.CSSProperties}>{c.heroSubtitle}</p>
+
+        <div className="ship aero-bc px" style={{ ['--x' as any]: 513, ['--y' as any]: 836 } as React.CSSProperties}>
+          <span className="hex cube" style={{ width: 46, height: 48 }}>
+            <svg className="hx" viewBox="0 0 100 112" style={{ filter: 'none' }}><path d="M50 5 L93 30 L93 82 L50 107 L7 82 L7 30 Z" fill="#fff" stroke="#fff" strokeWidth="8" strokeLinejoin="round"/></svg>
+            <svg viewBox="0 0 24 24" style={{ width: '56%', height: '56%', position: 'absolute', left: '22%', top: '22%' }}><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z" fill="var(--aero-esp)"/><path d="M3.8 7.4L12 12l8.2-4.6M12 12v9.2" stroke="var(--aero-gold)" strokeWidth="1.3" fill="none"/><path d="M8 5.2l8.3 4.6" stroke="#fff" strokeWidth="1.2"/></svg>
+          </span>
+          <div className="bar">
+            <div className="fill" style={{ ['--p' as any]: '55%' }} />
+            <span className="amt">{c.currency}{c.priceFull || '150'} / <em>{c.currency}{c.priceFull || '150'}</em></span>
+          </div>
+          <span className="free">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M2 6h11v9H2zM13 9h4l3 3v3h-7"/><circle cx="6" cy="17" r="1.8" fill="#fff"/><circle cx="16.5" cy="17" r="1.8" fill="#fff"/></svg>
+            <span>{c.shipLabel}</span>
+          </span>
+        </div>
+
+        <div className="acts">
+          <button type="button" className="act a-size aero-bl px" onClick={() => hero && S.openProduct(hero)} style={{ ['--x' as any]: 56, ['--y' as any]: 832 } as React.CSSProperties}><span className="key">{sizeKey}</span>Size guide</button>
+          <button type="button" className="act a-wish aero-bc px" onClick={() => hero && S.toggleWish(hero.id)} style={{ ['--x' as any]: 1022, ['--y' as any]: 832 } as React.CSSProperties}><span className="key">{wishKey}</span>Wishlist</button>
+          <button type="button" className="act a-bag aero-br px" onClick={() => addToBag(hero)} style={{ ['--x' as any]: 1388, ['--y' as any]: 832 } as React.CSSProperties}>
+            <span className="key">
+              {cartKey}
+              <span className="badge" style={{ transform: S.cartCount > 0 ? 'scale(1)' : 'scale(0)' }}>{S.cartCount || 0}</span>
+            </span>
+            Add to bag&nbsp;&nbsp;{hero ? S.m(hero.price) : ''}
+          </button>
+        </div>
+      </main>
+
+      <div className="below px-4 md:px-8 py-16">
+        <div className="max-w-[1280px] mx-auto">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.24em]" style={{ color: 'var(--aero-burnt)' }}>{c.collectionSubtitle}</div>
+              <h2 className="mt-2 font-black text-[clamp(32px,4.4vw,56px)] leading-none tracking-[-0.04em]" style={{ fontFamily: 'var(--aero-display)' }}>{c.collectionTitle}</h2>
+            </div>
+            {c.showSearch && <SearchBox S={S} className="w-full sm:w-72" inputClass={`h-11 px-5 ${AERO_SKIN.input}`} icon="w-4 h-4" />}
+          </div>
+          <div className="flex gap-2 overflow-x-auto pm-sb pb-2 mb-8">
+            {S.chips.map((b: string) => (
+              <button key={b} type="button" onClick={() => S.setActive(b)} data-active={S.active === b} className={`shrink-0 h-10 px-5 text-[12px] font-bold rounded-full border transition ${S.active === b ? 'bg-[var(--aero-esp)] text-[var(--aero-gold)] border-[var(--aero-esp)]' : 'border-white/60 bg-white/40 text-[var(--aero-ink)] hover:bg-white'}`}>{b}</button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            {S.filtered.map((p: any, i: number) => {
+              const pct = discountPct(p); const st = stockState(p)
+              return (
+                <article key={p.id} className="group bg-white/80 backdrop-blur rounded-[24px] p-3 transition hover:-translate-y-1 hover:shadow-xl">
+                  <div className="relative aspect-square rounded-[18px] overflow-hidden bg-[var(--aero-disc)]">
+                    <button type="button" onClick={() => S.openProduct(p)} className="absolute inset-0 w-full h-full"><Img src={p.images?.[0] || p.image_url} alt={p.name} className={`w-full h-full object-cover transition duration-700 group-hover:scale-[1.05] ${st==='out'?'opacity-50 grayscale':''}`} /></button>
+                    {pct > 0 && <span className="absolute top-2.5 left-2.5 h-6 px-2.5 inline-flex items-center rounded-full bg-[var(--aero-burnt)] text-white text-[10px] font-extrabold">−{pct}%</span>}
+                    <button type="button" onClick={() => S.toggleWish(p.id)} className={`absolute top-2.5 right-2.5 w-9 h-9 grid place-items-center rounded-full bg-white/80 transition ${S.isWished(p.id)?'text-[var(--aero-burnt)]':'text-[var(--aero-esp)]'}`}><Ic.heart c="w-4 h-4" fill={S.isWished(p.id)} /></button>
+                    {st==='out'
+                      ? <span className="absolute inset-x-3 bottom-3 h-9 grid place-items-center rounded-full bg-white/90 text-[11px] font-bold text-[var(--aero-esp)]">Sold out</span>
+                      : <button type="button" onClick={() => S.quickAdd(p)} className="absolute bottom-3 right-3 w-10 h-10 grid place-items-center rounded-full bg-[var(--aero-esp)] text-[var(--aero-gold)] hover:bg-[var(--aero-burnt)] hover:text-white transition"><Ic.plus c="w-4 h-4" /></button>}
+                  </div>
+                  <button type="button" onClick={() => S.openProduct(p)} className="block w-full text-left mt-3 px-1">
+                    <div className="text-[13px] font-bold truncate">{p.name}</div>
+                    <div className="mt-0.5 flex items-baseline gap-2"><PriceLine p={p} S={S} big="text-[14.5px]" strike="text-[11px] opacity-50" /></div>
+                  </button>
+                </article>
+              )
+            })}
+          </div>
+          {S.filtered.length === 0 && (
+            <div className="rounded-[28px] bg-white/80 py-14 text-center">
+              <div className="text-[22px] font-extrabold">No items match</div>
+              <button type="button" onClick={() => { S.setQuery(''); S.setActive('All'); S.setSavedOnly(false) }} className={`mt-5 h-12 px-7 text-[13px] font-extrabold ${AERO_SKIN.btn}`}>Clear filters</button>
+            </div>
+          )}
+        </div>
+
+        <footer className="max-w-[1280px] mx-auto mt-20 pt-8 border-t" style={{ borderColor: 'color-mix(in srgb, var(--aero-ink) 15%, transparent)' }}>
+          <div className="grid md:grid-cols-[1.4fr_1fr] gap-8 items-end">
+            <div>
+              <div className="font-black text-[22px] tracking-tight" style={{ fontFamily: 'var(--aero-display)' }}>{c.headerLabel}</div>
+              <p className="mt-3 max-w-md text-[13px] leading-[1.7] opacity-70">{c.footerAbout}</p>
+            </div>
+            <div className="text-[12px] opacity-60 space-y-1 md:text-right">
+              {c.instagram && <div>IG <b style={{ color: 'var(--aero-burnt)' }}>{c.instagram}</b></div>}
+              {c.address && <div>{c.address}</div>}
+              <div>© {S.profile?.business_name || c.headerLabel}</div>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <Overlays S={S} skin={AERO_SKIN} layout="sheet" />
+    </div>
+  )
+}
+
 const THEME_VIEWS: Record<string, (p: { S: any }) => any> = {
   'spike-premium': SpikePremiumTheme,
   'shoe-app-premium': ShoeAppPremiumTheme,
@@ -3020,6 +3514,7 @@ const THEME_VIEWS: Record<string, (p: { S: any }) => any> = {
   'noir-gilt': NoirGiltTheme,
   'kicks-3d': Kicks3dTheme,
   'vert-slide': VertSlideTheme,
+  'aero-drift': AeroDriftTheme,
 }
 
 function ThemeHost({ View, themeId, ...rest }: any) {

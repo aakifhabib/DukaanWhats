@@ -707,7 +707,7 @@ export default function Dashboard() {
   const imageLimit = currentPlanDef.imagesPerProduct
 
   /* theme buckets — mirrors original logic exactly */
-  const PREMIUM_NEW_IDS = ['spike-premium', 'shoe-app-premium', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'mono-market', 'noir-gilt']
+  const PREMIUM_NEW_IDS = ['spike-premium', 'shoe-app-premium', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'mono-market', 'noir-gilt', 'aero-drift']
   const advancedGlassRaw = getAdvancedThemes()
   const premiumNewRaw = getPremiumThemes()
   const premiumThemes = [...advancedGlassRaw, ...premiumNewRaw]
