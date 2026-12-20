@@ -18,6 +18,8 @@ const THEMES = [
   { id: 'atelier-bloom', name: 'Atelier Bloom', color: '#F4EFE9', accent: '#718463', icon: '❀' },
   { id: 'mono-market', name: 'Mono Market', color: '#F3F3EF', accent: '#D9FF3F', icon: '▦' },
   { id: 'noir-gilt', name: 'Noir & Gilt', color: '#0C0A07', accent: '#C8A96B', icon: '✦' },
+  { id: 'kicks-3d', name: 'Kicks 3D', color: '#131313', accent: '#9bdc28', icon: '◉' },
+  { id: 'vert-slide', name: 'Vertical Slide', color: '#FAF8F4', accent: '#FF5151', icon: '▯' },
 ]
 
 /* Category-aware demo products keep each premium theme preview relevant before a seller adds products. */
