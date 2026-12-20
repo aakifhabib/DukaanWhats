@@ -3149,9 +3149,9 @@ ${(['bgA','bgB','bgDeep','glow','ink','sub','esp','gold','burnt','tip','pale','s
 .pm-aero .row .hex{width:calc(58*var(--u));height:calc(65*var(--u));flex:none}
 .pm-aero .row.head .hex{width:calc(70*var(--u));height:calc(78*var(--u))}
 .pm-aero .row.head .hex b{font-size:calc(22*var(--u));font-weight:900;font-variant-numeric:tabular-nums;color:var(--esp)}
-.pm-aero .row .t{font-size:calc(24*var(--u));font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;text-align:right;color:#fff}
+.pm-aero .row .t{font-size:calc(24*var(--u));font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;text-align:left;color:#fff}
 .pm-aero .row.head .t{font-size:calc(24*var(--u))}
-.pm-aero .row .s{font-size:calc(12*var(--u));font-weight:700;letter-spacing:.12em;color:var(--pale);opacity:.75;margin-top:calc(3*var(--u));white-space:nowrap;text-transform:uppercase;text-align:right}
+.pm-aero .row .s{font-size:calc(12*var(--u));font-weight:700;letter-spacing:.12em;color:var(--pale);opacity:.75;margin-top:calc(3*var(--u));white-space:nowrap;text-transform:uppercase;text-align:left}
 .pm-aero .mslide{display:inline-block}
 .pm-aero .sel{--x:720;--y:620;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(26*var(--u));z-index:3}
 .pm-aero .arrow{width:calc(38*var(--u));height:calc(38*var(--u));border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 calc(4*var(--u)) calc(14*var(--u)) color-mix(in srgb,var(--sh) 16%,transparent);transition:transform .35s cubic-bezier(.34,1.56,.64,1);border:0;cursor:pointer;color:var(--keyInk);padding:0}
