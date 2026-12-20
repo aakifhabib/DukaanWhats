@@ -862,7 +862,7 @@ Upgrade to unlock all 8 Advanced themes.`)
     } catch (error: any) {
       setErrorMsg(error?.message || 'Theme was selected but could not be saved. Use Save & publish to retry.')
     }
-    if (['spike-premium','shoe-app-premium','trenzo-luxury','sleek-beige','sleek-dark','sleek-editorial','saffron-table','atelier-bloom','mono-market','noir-gilt','kicks-3d','vert-slide'].includes(t.id)) {
+    if (['spike-premium','shoe-app-premium','trenzo-luxury','sleek-beige','sleek-dark','sleek-editorial','saffron-table','atelier-bloom','mono-market','noir-gilt','kicks-3d','vert-slide','aero-drift'].includes(t.id)) {
       setTimeout(()=> {
         document.getElementById('premium-editor-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }, 150)
