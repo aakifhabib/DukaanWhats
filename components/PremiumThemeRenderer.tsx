@@ -3563,17 +3563,21 @@ function AeroDriftTheme({ S }: { S: any }) {
             shadowRef.current.style.transform = `translate(-50%,-50%) scale(${1 + bob*0.04},1)`
           }
           // Generic .px parallax: elements with data-d shift by d*pointer.
+          // Use the CSS `translate` property (additive) so we don't clobber
+          // any existing transform: translate(-50%,-50%) centering on `.c` /
+          // `.sel` / `.hero` etc.
           if (!isSmall) {
             el.querySelectorAll<HTMLElement>('.px').forEach(n => {
               const d = parseFloat(n.dataset.d || '0')
               if (!d) return
-              // Skip elements with their own transform management.
+              // Elements that manage their own transform are skipped.
               if (n === floatRef.current) return
+              if (n === shadowRef.current) return
               if (n.classList.contains('giant')) return
-              n.style.transform = `translate3d(${mx.current*d*0.6}px,${my.current*d*0.6}px,0)`
+              n.style.translate = `${mx.current*d*0.6}px ${my.current*d*0.6}px`
             })
           } else {
-            el.querySelectorAll<HTMLElement>('.px').forEach(n => { n.style.transform = '' })
+            el.querySelectorAll<HTMLElement>('.px').forEach(n => { n.style.translate = '' })
           }
           rafId.current = requestAnimationFrame(tick)
         }
