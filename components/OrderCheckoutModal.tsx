@@ -1,7 +1,6 @@
 'use client'
 
 import { useMemo, useState, type FormEvent } from 'react'
-import { publicSupabase, normalizeWhatsappNumber } from '@/lib/publicSupabase'
 import { useStoreLocale } from '@/lib/storeLocale'
 import { getTheme } from '@/lib/storeThemes'
 
@@ -25,11 +24,8 @@ export function OrderCheckoutModal({ profile, cart, onClose, onSuccess, track }:
   const deliveryAreas = Array.isArray(profile.delivery_areas) ? profile.delivery_areas as string[] : []
   const canDeliver = Boolean(profile.delivery_enabled)
   const canPickup = profile.pickup_enabled !== false
-  const codAvailable = profile.cod_enabled !== false
-  const fulfillmentBlocked = !canDeliver && !canPickup
-  const defaultMethod: 'delivery' | 'pickup' = canDeliver ? 'delivery' : canPickup ? 'pickup' : 'delivery'
-  const [method, setMethod] = useState<'delivery' | 'pickup'>(defaultMethod)
-  const [paymentMethod, setPaymentMethod] = useState<'cod' | 'other'>(codAvailable ? 'cod' : 'other')
+  const [method, setMethod] = useState<'delivery' | 'pickup'>(canDeliver ? 'delivery' : 'pickup')
+  const [paymentMethod, setPaymentMethod] = useState<'cod' | 'other'>(profile.cod_enabled === false ? 'other' : 'cod')
   const [area, setArea] = useState(deliveryAreas[0] || '')
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -73,25 +69,25 @@ export function OrderCheckoutModal({ profile, cart, onClose, onSuccess, track }:
     setBusy(true)
     setError('')
     try {
-      if (fulfillmentBlocked) {
-        throw new Error('This store has not enabled delivery or pickup yet. Please contact the seller on WhatsApp.')
-      }
-      if (!items.length) {
-        throw new Error('Add at least one product before placing an order.')
-      }
-      const { data, error: rpcError } = await publicSupabase.rpc('create_store_order', {
-        p_store_slug: profile.store_slug,
-        p_customer_name: name.trim(),
-        p_customer_phone: phone.trim(),
-        p_delivery_method: method,
-        p_delivery_area: method === 'delivery' ? area.trim() : null,
-        p_delivery_address: method === 'delivery' ? address.trim() : null,
-        p_notes: notes.trim() || null,
-        p_items: items,
-        p_language: language,
-        p_payment_method: paymentMethod,
+      const response = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          storeSlug: profile.store_slug,
+          customerName: name.trim(),
+          customerPhone: phone.trim(),
+          deliveryMethod: method,
+          deliveryArea: method === 'delivery' ? area.trim() : null,
+          deliveryAddress: method === 'delivery' ? address.trim() : null,
+          notes: notes.trim() || null,
+          items,
+          language,
+          paymentMethod,
+        }),
       })
-      if (rpcError) throw rpcError
+      const result = await response.json().catch(() => null)
+      if (!response.ok) throw new Error(result?.error || 'Could not submit the order. Please try again.')
+      const data = result?.order
       if (!data?.id) throw new Error('The order request could not be confirmed. Please try again.')
       setOrder(data)
       onSuccess()
@@ -111,8 +107,7 @@ export function OrderCheckoutModal({ profile, cart, onClose, onSuccess, track }:
     const payment = order.payment_method === 'cod' ? `Cash on delivery — ${profile.cod_details || ''}` : 'Payment method to be confirmed on WhatsApp'
     const message = `Hi ${profile.business_name || 'there'}! I submitted order ${String(order.id).slice(0, 8).toUpperCase()}.\n\n${orderLines.join('\n')}\n\n${fulfillment}\n${payment}\n${order.notes ? `Notes: ${order.notes}\n` : ''}${t('total')}: Rs. ${Number(order.total).toLocaleString('en-PK')}`
     await Promise.all(cart.map(item => track ? track('whatsapp_click', item.id).catch(() => {}) : Promise.resolve()))
-    const url = `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`
-    window.open(url, '_blank', 'noopener,noreferrer')
+    window.location.assign(`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`)
   }
 
   const money = (value: number) => `Rs. ${Number(value || 0).toLocaleString('en-PK')}`
@@ -141,11 +136,6 @@ export function OrderCheckoutModal({ profile, cart, onClose, onSuccess, track }:
           <button type="button" onClick={onClose} className="mt-3 h-11 w-full rounded-2xl border text-sm font-semibold" style={{ borderColor: border, color: pageText }}>Close</button>
         </div> : <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:space-y-5 sm:px-7 sm:py-5">
-            {fulfillmentBlocked ? (
-              <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-                This store hasn't enabled delivery or pickup yet. Please contact the seller on WhatsApp to order.
-              </div>
-            ) : null}
             {canDeliver && canPickup ? <fieldset>
               <legend className="mb-2 text-xs font-bold uppercase tracking-wide" style={labelStyle}>How would you like to receive your order?</legend>
               <div className="grid grid-cols-2 gap-2">
@@ -171,7 +161,7 @@ export function OrderCheckoutModal({ profile, cart, onClose, onSuccess, track }:
             <fieldset>
               <legend className="text-xs font-bold uppercase tracking-wide" style={labelStyle}>Payment</legend>
               <div className="mt-2 grid grid-cols-2 gap-2">
-                {codAvailable && <button type="button" onClick={() => setPaymentMethod('cod')} aria-pressed={paymentMethod === 'cod'} className="min-h-12 rounded-2xl border px-3 py-2 text-sm font-bold transition" style={paymentMethod === 'cod' ? activeChoice : inactiveChoice}>Cash on delivery</button>}
+                {profile.cod_enabled !== false && <button type="button" onClick={() => setPaymentMethod('cod')} aria-pressed={paymentMethod === 'cod'} className="min-h-12 rounded-2xl border px-3 py-2 text-sm font-bold transition" style={paymentMethod === 'cod' ? activeChoice : inactiveChoice}>Cash on delivery</button>}
                 <button type="button" onClick={() => setPaymentMethod('other')} aria-pressed={paymentMethod === 'other'} className="min-h-12 rounded-2xl border px-3 py-2 text-sm font-bold transition" style={paymentMethod === 'other' ? activeChoice : inactiveChoice}>Confirm with seller</button>
               </div>
               {paymentMethod === 'cod' && profile.cod_details && <p className="mt-2 text-xs leading-5" style={{ color: muted }}>{profile.cod_details}</p>}
@@ -202,7 +192,7 @@ export function OrderCheckoutModal({ profile, cart, onClose, onSuccess, track }:
           </div>
           <footer className="shrink-0 border-t px-5 py-3.5 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] sm:px-7" style={{ borderColor: border, backgroundColor: panel }}>
             <div className="mb-2 flex items-center justify-between text-xs"><span style={{ color: muted }}>Total</span><strong className="text-base">{money(total)}</strong></div>
-            <button type="submit" disabled={busy || !items.length || !whatsapp || fulfillmentBlocked} className="h-12 w-full rounded-2xl px-5 text-sm font-bold transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60" style={{ backgroundColor: accent, color: accentText }}>{busy ? t('submitting') : fulfillmentBlocked ? 'Ordering not available' : !whatsapp ? 'Seller WhatsApp not configured' : t('placeOrder')}</button>
+            <button type="submit" disabled={busy || !items.length || !whatsapp} className="h-12 w-full rounded-2xl px-5 text-sm font-bold transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60" style={{ backgroundColor: accent, color: accentText }}>{busy ? t('submitting') : t('placeOrder')}</button>
           </footer>
         </form>}
       </section>
