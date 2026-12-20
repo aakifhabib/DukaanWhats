@@ -18,18 +18,16 @@ const THEMES = [
   { id: 'atelier-bloom', name: 'Atelier Bloom', color: '#F4EFE9', accent: '#718463', icon: '❀' },
   { id: 'mono-market', name: 'Mono Market', color: '#F3F3EF', accent: '#D9FF3F', icon: '▦' },
   { id: 'noir-gilt', name: 'Noir & Gilt', color: '#0C0A07', accent: '#C8A96B', icon: '✦' },
+  { id: 'kicks-3d', name: 'Kicks 3D', color: '#131313', accent: '#9bdc28', icon: '◉' },
+  { id: 'vert-slide', name: 'Vertical Slide', color: '#FAF8F4', accent: '#FF5151', icon: '▯' },
 ]
 
 /* Category-aware demo products keep each premium theme preview relevant before a seller adds products. */
 const SAMPLE_PRODUCTS: Record<string, any[]> = {
   shoes: [
-    { id: 'sample-shoe-1', name: 'Aero Drift Ember', price: 14500, original_price: 18000, category: 'Sneakers', stock: 5, sizes: ['40','41','42','43','44'], colors: ['Ember Orange'], description: 'Featherlight knit upper with sculpted foam sole for long city runs.', image_url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=80' },
-    { id: 'sample-shoe-2', name: 'Aero Drift Sand', price: 14500, category: 'Lifestyle', stock: 100, sizes: ['39','40','41','42','43'], colors: ['Sandstone'], description: 'Warm sand-tone knit with a cushioned plushfoam sole.', image_url: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=900&q=80' },
-    { id: 'sample-shoe-3', name: 'Aero Drift Volt', price: 13900, original_price: 16500, category: 'Running', stock: 12, colors: ['Volt'], description: 'Electric neon accents on a breathable mesh upper.', image_url: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=900&q=80' },
-    { id: 'sample-shoe-4', name: 'Aero Drift Rose', price: 14900, category: 'Lifestyle', stock: 8, colors: ['Rose'], description: 'Soft rose knit paired with a cream sculpted sole.', image_url: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=900&q=80' },
-    { id: 'sample-shoe-5', name: 'Aero Drift Navy', price: 15500, category: 'Running', stock: 6, colors: ['Navy'], description: 'Deep navy mesh with gold tip accents.', image_url: 'https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=900&q=80' },
-    { id: 'sample-shoe-6', name: 'Aero Drift Coral', price: 14500, category: 'New arrivals', stock: 10, colors: ['Coral'], description: 'Bright coral summer colourway with pale laces.', image_url: 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=900&q=80' },
-    { id: 'sample-shoe-7', name: 'Aero Drift Panda', price: 14900, category: 'Lifestyle', stock: 20, colors: ['Panda'], description: 'Classic black-and-white with a soft cream midsole.', image_url: 'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?w=900&q=80' },
+    { id: 'sample-shoe-1', name: 'Air Max Pulse', price: 6400, original_price: 8200, category: 'Sneakers', stock: 3, sizes: ['40','41','42','43','44'], colors: ['Black','White','Red'], description: 'Responsive cushioning meets a street-ready silhouette.', image_url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=900&q=80' },
+    { id: 'sample-shoe-2', name: 'Court Classic Low', price: 4200, category: 'Everyday', stock: 100, sizes: ['39','40','41','42'], colors: ['Off White','Navy'], description: 'A clean leather court shoe for everyday wear.', image_url: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=900&q=80' },
+    { id: 'sample-shoe-3', name: 'Runner 550', price: 5100, original_price: 6000, category: 'New arrivals', stock: 12, colors: ['Grey'], description: 'Lightweight daily trainer with soft foam cushioning.', image_url: 'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=900&q=80' },
   ],
   clothing: [
     { id: 'sample-clothing-1', name: 'Everyday Linen Set', price: 4200, category: 'New arrivals', stock: 8, sizes: ['S', 'M', 'L'], colors: ['Sand', 'Olive'], description: 'An easy, breathable set made for everyday wear.', image_url: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=900&q=80' },
@@ -53,7 +51,7 @@ const SAMPLE_PRODUCTS: Record<string, any[]> = {
   ],
 }
 const getSampleProducts = (themeId: string) => {
-  const category = themeId.includes('saffron') ? 'food' : themeId.includes('mono') ? 'tech' : themeId.includes('atelier') ? 'home' : themeId.includes('spike') || themeId.includes('shoe') || themeId.includes('aero') || themeId.includes('kicks') ? 'shoes' : 'clothing'
+  const category = themeId.includes('saffron') ? 'food' : themeId.includes('mono') ? 'tech' : themeId.includes('atelier') ? 'home' : themeId.includes('spike') || themeId.includes('shoe') || themeId.includes('kicks') ? 'shoes' : 'clothing'
   return SAMPLE_PRODUCTS[category]
 }
 
