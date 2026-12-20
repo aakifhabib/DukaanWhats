@@ -18,7 +18,6 @@ const THEMES = [
   { id: 'atelier-bloom', name: 'Atelier Bloom', color: '#F4EFE9', accent: '#718463', icon: '❀' },
   { id: 'mono-market', name: 'Mono Market', color: '#F3F3EF', accent: '#D9FF3F', icon: '▦' },
   { id: 'noir-gilt', name: 'Noir & Gilt', color: '#0C0A07', accent: '#C8A96B', icon: '✦' },
-  { id: 'aero-drift', name: 'Aero Drift', color: '#EC8961', accent: '#FF8A3C', icon: '⟠' },
 ]
 
 /* Category-aware demo products keep each premium theme preview relevant before a seller adds products. */

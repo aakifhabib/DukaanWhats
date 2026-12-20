@@ -707,7 +707,7 @@ export default function Dashboard() {
   const imageLimit = currentPlanDef.imagesPerProduct
 
   /* theme buckets — mirrors original logic exactly */
-  const PREMIUM_NEW_IDS = ['spike-premium', 'shoe-app-premium', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'mono-market', 'noir-gilt', 'aero-drift']
+  const PREMIUM_NEW_IDS = ['spike-premium', 'shoe-app-premium', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'mono-market', 'noir-gilt']
   const advancedGlassRaw = getAdvancedThemes()
   const premiumNewRaw = getPremiumThemes()
   const premiumThemes = [...advancedGlassRaw, ...premiumNewRaw]
@@ -862,7 +862,7 @@ Upgrade to unlock all 8 Advanced themes.`)
     } catch (error: any) {
       setErrorMsg(error?.message || 'Theme was selected but could not be saved. Use Save & publish to retry.')
     }
-    if (['spike-premium','shoe-app-premium','trenzo-luxury','sleek-beige','sleek-dark','sleek-editorial','saffron-table','atelier-bloom','mono-market','noir-gilt','kicks-3d','vert-slide','aero-drift'].includes(t.id)) {
+    if (['spike-premium','shoe-app-premium','trenzo-luxury','sleek-beige','sleek-dark','sleek-editorial','saffron-table','atelier-bloom','mono-market','noir-gilt','kicks-3d','vert-slide'].includes(t.id)) {
       setTimeout(()=> {
         document.getElementById('premium-editor-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }, 150)
