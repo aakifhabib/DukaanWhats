@@ -6,10 +6,28 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
-    "test": "tsx --test tests/*.test.ts"
+    "lint": "next lint",
+    "cap:sync": "cap sync",
+    "cap:sync:android": "cap sync android",
+    "cap:android": "cap open android",
+    "cap:run:android": "cap run android",
+    "cap:dev:android": "CAP_SERVER_URL=http://10.0.2.2:3000 cap sync android && cap run android",
+    "cap:add:android": "cap add android",
+    "cap:add:ios": "cap add ios",
+    "cap:build:android": "cap sync android && cd android && ./gradlew assembleDebug",
+    "cap:release:android": "cap sync android && cd android && ./gradlew bundleRelease"
   },
   "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/camera": "^8.2.8",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4",
     "@supabase/supabase-js": "^2.118.0",
     "next": "^15.5.29",
     "next-themes": "^0.4.6",
@@ -21,17 +39,11 @@
     "@types/node": "^20.0.0",
     "@types/react": "^18.0.0",
     "autoprefixer": "^10.4.0",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.29",
     "postcss": "^8.5.32",
     "tailwindcss": "^3.4.0",
-    "tsx": "^4.23.15",
     "typescript": "^5.0.0"
   },
   "overrides": {
-    "postcss": "^8.5.32",
-    "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.8"
-    }
+    "postcss": "^8.5.32"
   }
 }

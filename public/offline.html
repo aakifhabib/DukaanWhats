@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <title>You're offline · DukaanWhats.pk</title>
+  <link rel="icon" href="/favicon.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f8f7f5; color: #0a0a0a;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .wrap { max-width: 420px; }
+    .logo {
+      width: 72px; height: 72px; margin: 0 auto 20px;
+      border-radius: 18px; background: #0a0a0a; color: #e8ff86;
+      display: grid; place-items: center; font-size: 40px; font-weight: 900;
+    }
+    h1 { font-size: 28px; font-weight: 900; letter-spacing: -0.03em; margin-bottom: 10px; }
+    p { font-size: 15px; line-height: 1.55; color: #52525b; margin-bottom: 24px; }
+    button {
+      background: #0a0a0a; color: #fff; border: 0;
+      padding: 13px 28px; border-radius: 12px; font-size: 15px; font-weight: 700;
+      cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    button:active { transform: scale(0.97); }
+    .hint { margin-top: 18px; font-size: 12px; color: #a1a1aa; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo">D</div>
+    <h1>You're offline</h1>
+    <p>Your store dashboard needs an internet connection to save products and sync orders. Public storefronts you've opened before work offline.</p>
+    <button onclick="location.reload()">Try again</button>
+    <p class="hint">DukaanWhats.pk — your WhatsApp store, made simple</p>
+  </div>
+  <script>
+    window.addEventListener('online', () => location.reload());
+  </script>
+</body>
+</html>

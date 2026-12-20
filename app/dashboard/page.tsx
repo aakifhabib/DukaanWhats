@@ -18,6 +18,7 @@ type Billing = 'monthly' | 'yearly'
 type PlanDef = { id: 'basic' | 'advanced' | 'premium'; name: string; monthly: number; yearlyMonthly: number; yearlyTotal: number; products: number; imagesPerProduct: number; advancedAllowed: number | 'all'; premiumAllowed: number | 'all'; stores: number; features: string[] }
 
 /* -------------------- ICONS -------------------- */
+const IconHome = ({ c = '' }) => <svg className={c} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
 const IconThemes = ({ c = '' }) => <svg className={c} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
 const IconProducts = ({ c = '' }) => <svg className={c} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12" /></svg>
 const IconStore = ({ c = '' }) => <svg className={c} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v11a1 1 0 0 0 1 1h4v-6h8v6h4a1 1 0 0 0 1-1V9" /></svg>
@@ -51,6 +52,9 @@ function normalizeProductImages(product: any): string[] {
   }
   return typeof product?.image_url === 'string' && product.image_url ? [product.image_url] : []
 }
+
+const money = (n: number) => `Rs. ${Math.round(n).toLocaleString('en-PK')}`
+const cn = (...args: (string | false | undefined)[]) => args.filter(Boolean).join(' ')
 
 async function copyText(value: string) {
   if (navigator.clipboard?.writeText) {
@@ -250,6 +254,59 @@ function MiniStorefront({ theme }: { theme: any }) {
     )
   }
 
+  if (id === 'kicks-3d') {
+    return (
+      <div className="h-full w-full flex flex-col overflow-hidden bg-[#131313] text-white font-black italic">
+        <div className="bg-[#9bdc28] text-black py-1 text-center text-[4px] tracking-[.18em]">NEW DROP • 3D PREVIEW • COD</div>
+        <div className="flex items-center justify-between border-b border-white/10 px-2 py-1.5 text-[6px]"><span>KICKS/3D</span><span>♡　BAG</span></div>
+        <div className="flex-1 relative">
+          <div className="absolute inset-3 rounded-[20px]" style={{ background: 'radial-gradient(ellipse at right top, #9bdc28ed 0%, #232323 47%, #232323 100%)' }} />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[32%] aspect-square rounded-full bg-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.55)]" />
+          <div className="absolute inset-0 flex items-center justify-center rotate-[-15deg]"><img src={img1} alt="" className="w-[70%] object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]" /></div>
+          <div className="absolute bottom-3 left-0 right-0 text-center"><div className="text-[6px]">KICKS/3D</div><div className="mt-1 mx-auto w-1/2 h-4 rounded-full bg-[#9bdc28] text-black grid place-items-center text-[4px] not-italic font-black tracking-widest">ADD TO BAG</div></div>
+        </div>
+        <div className="grid grid-cols-3 gap-1 p-1.5">{[img2,img3,img1].map((im,i)=><div key={i} className="relative rounded-[14px] overflow-hidden" style={{ background: ['radial-gradient(ellipse at right top,#1da3c3ed 0%,#232323 47%,#232323 100%)','radial-gradient(ellipse at right top,#eb0e2fed 0%,#232323 47%,#232323 100%)','radial-gradient(ellipse at right top,#b026ffed 0%,#232323 47%,#232323 100%)'][i] }}><div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[45%] aspect-square rounded-full bg-white" /><img src={im} alt="" className="relative w-full h-full object-contain p-2 rotate-[-15deg]"/></div>)}</div>
+      </div>
+    )
+  }
+
+  if (id === 'vert-slide') {
+    return (
+      <div className="h-full w-full flex flex-col overflow-hidden bg-[#FAF8F4] text-[#161616]">
+        <div className="bg-[#161616] text-white py-1 overflow-hidden">
+          <div className="flex whitespace-nowrap gap-4 text-[4px] font-bold tracking-[0.2em] animate-[marquee_12s_linear_infinite]"><span>NEW ARRIVALS ● FREE SHIPPING ● CASH ON DELIVERY ● </span><span>NEW ARRIVALS ● FREE SHIPPING ● CASH ON DELIVERY ● </span></div>
+        </div>
+        <div className="flex items-center justify-between border-b border-[#E8E4DC] px-2 py-1.5 text-[6px] font-bold"><span>VERTEX</span><span className="flex gap-1.5"><span>♡</span><span>BAG (0)</span></span></div>
+        <div className="flex-1 relative flex items-center justify-center p-3">
+          {/* pastel card with vertical tab visible on left */}
+          <div className="relative w-[70%] h-[82%] rounded-2xl overflow-hidden" style={{ background: 'linear-gradient(160deg,#ffcdb9,#FFE8DF)' }}>
+            <div className="absolute top-0 left-0 w-[18%] h-full bg-[#161616] text-white flex items-center justify-center" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
+              <span className="text-[4.5px] font-bold tracking-[0.15em]">COTTON TEE</span>
+            </div>
+            <div className="absolute top-1.5 right-1.5 w-3 h-3 rounded-full bg-white/70 grid place-items-center text-[6px]">♡</div>
+            <div className="absolute inset-0 flex items-center justify-center pl-[18%]"><img src={img1} alt="" className="w-[70%] object-contain rotate-[22deg] drop-shadow-[0_8px_10px_rgba(22,22,22,0.18)]" /></div>
+            <div className="absolute bottom-2 left-[18%] right-2 flex items-center justify-between pl-2">
+              <div><div className="text-[6px] font-bold">Rs. 2,490</div><div className="text-[3.5px] uppercase tracking-[.16em] opacity-60">Tops</div></div>
+              <div className="h-3 px-1.5 rounded-full bg-[#161616] text-white text-[4px] font-bold grid place-items-center">Add +</div>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-1 p-1.5">
+          {[
+            { bg: 'linear-gradient(160deg,#c7ecf7,#E3F8FF)', text: '#0b3a4a' },
+            { bg: 'linear-gradient(160deg,#c9dbb3,#E7F0DE)', text: '#334d1f' },
+            { bg: 'linear-gradient(160deg,#ddc3ed,#F0E3F7)', text: '#4a2569' },
+          ].map((v,i)=>(
+            <div key={i} className="relative aspect-square rounded-xl overflow-hidden" style={{ background: v.bg }}>
+              <div className="absolute top-1 left-0 w-[18%] h-full bg-[#161616]/90" />
+              <div className="absolute inset-0 flex items-center justify-center pl-[18%]"><img src={[img2,img3,img1][i]} alt="" className="w-[65%] object-contain rotate-[20deg]" /></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="h-full w-full flex flex-col overflow-hidden" style={{ background: bg }}>
       <div className="h-2 w-full" style={{ background: accent }} />
@@ -306,6 +363,7 @@ function ActualThemeMock({ theme }: { theme: any }) {
   const profile = { id: 'preview', business_name: catalog.name, store_slug: 'preview-store', whatsapp_number: '923001234567', store_theme: theme.id, current_plan: theme.tier === 'basic' ? 'basic' : 'advanced', store_growth_ready: false, delivery_enabled: false, pickup_enabled: true }
   return (
     <StoreLocaleProvider initialLanguage="en">
+      <div data-theme-exempt>
       <BasicTheme
         profile={profile}
         products={products}
@@ -321,6 +379,7 @@ function ActualThemeMock({ theme }: { theme: any }) {
         track={async () => {}}
         previewMode
       />
+      </div>
     </StoreLocaleProvider>
   )
 }
@@ -619,7 +678,10 @@ export default function Dashboard() {
   const [previews, setPreviews] = useState<string[]>([])
   const [uploading, setUploading] = useState(false)
   const [copied, setCopied] = useState(false)
-  const [activeTab, setActiveTab] = useState<'store' | 'themes' | 'products' | 'orders' | 'analytics' | 'payments'>('themes')
+  const [activeTab, setActiveTab] = useState<'overview' | 'store' | 'themes' | 'products' | 'orders' | 'analytics' | 'payments'>('overview')
+  const [ordersCount, setOrdersCount] = useState(0)
+  const [newOrdersCount, setNewOrdersCount] = useState(0)
+  const [totalRevenue, setTotalRevenue] = useState(0)
   const [selectedPlan, setSelectedPlan] = useState<PlanDef | null>(null)
   const [billing, setBilling] = useState<Billing>('monthly')
   const [txnId, setTxnId] = useState('')
@@ -633,7 +695,7 @@ export default function Dashboard() {
   const plans: PlanDef[] = [
     { id: 'basic', name: 'Basic', monthly: 0, yearlyMonthly: 0, yearlyTotal: 0, products: 5, imagesPerProduct: 1, advancedAllowed: 3, premiumAllowed: 0, stores: 1, features: ['5 Products', '1 Image / product', 'All 3 Basic Themes', '3 of 8 Advanced Themes', 'COD Only', 'Watermark'] },
     { id: 'advanced', name: 'Advanced', monthly: 899, yearlyMonthly: 699, yearlyTotal: 8388, products: 25, imagesPerProduct: 5, advancedAllowed: 8, premiumAllowed: 0, stores: 3, features: ['25 Products', '5 Images / product', 'All 3 Basic Themes', 'All 8 Advanced Themes', 'Premium themes locked', 'Orders Dashboard', 'Delivery areas, fees, pickup & COD'] },
-    { id: 'premium', name: 'Premium', monthly: 2999, yearlyMonthly: 2499, yearlyTotal: 29988, products: 999999, imagesPerProduct: 999999, advancedAllowed: 'all', premiumAllowed: 'all', stores: 999999, features: ['Unlimited Products', 'Unlimited Images', 'Every Theme (3 Basic + 8 Advanced + 10 Premium)', 'No Watermark', 'Live Analytics', 'Orders Dashboard + delivery settings'] },
+    { id: 'premium', name: 'Premium', monthly: 2999, yearlyMonthly: 2499, yearlyTotal: 29988, products: 999999, imagesPerProduct: 999999, advancedAllowed: 'all', premiumAllowed: 'all', stores: 999999, features: ['Unlimited Products', 'Unlimited Images', 'Every Theme (3 Basic + 8 Advanced + 12 Premium)', 'No Watermark', 'Live Analytics', 'Orders Dashboard + delivery settings'] },
   ]
 
   const storeGrowthReady = Boolean(profile && Object.prototype.hasOwnProperty.call(profile, 'store_language'))
@@ -645,7 +707,7 @@ export default function Dashboard() {
   const imageLimit = currentPlanDef.imagesPerProduct
 
   /* theme buckets — mirrors original logic exactly */
-  const PREMIUM_NEW_IDS = ['spike-premium', 'shoe-app-premium', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'mono-market', 'noir-gilt']
+  const PREMIUM_NEW_IDS = ['spike-premium', 'shoe-app-premium', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'mono-market', 'noir-gilt', 'aero-drift']
   const advancedGlassRaw = getAdvancedThemes()
   const premiumNewRaw = getPremiumThemes()
   const premiumThemes = [...advancedGlassRaw, ...premiumNewRaw]
@@ -713,6 +775,13 @@ export default function Dashboard() {
         const { data: prods, error: productsError } = await supabase.from('products').select('*').eq('user_id', user.id).order('created_at', { ascending: false })
         if (productsError) throw productsError
         if (active) setProducts(prods || [])
+
+        const { data: ords } = await supabase.from('store_orders').select('id,total,status').eq('store_owner_id', user.id)
+        if (active && ords) {
+          setOrdersCount(ords.length)
+          setNewOrdersCount(ords.filter((o: any) => o.status === 'new').length)
+          setTotalRevenue(ords.filter((o: any) => o.status !== 'cancelled').reduce((s: number, o: any) => s + Number(o.total || 0), 0))
+        }
 
         const { data: pays, error: paymentsError } = await supabase.from('plan_payments').select('*').eq('user_id', user.id).order('created_at', { ascending: false })
         if (paymentsError) {
@@ -793,7 +862,7 @@ Upgrade to unlock all 8 Advanced themes.`)
     } catch (error: any) {
       setErrorMsg(error?.message || 'Theme was selected but could not be saved. Use Save & publish to retry.')
     }
-    if (['spike-premium','shoe-app-premium','trenzo-luxury','sleek-beige','sleek-dark','sleek-editorial','saffron-table','atelier-bloom','mono-market','noir-gilt'].includes(t.id)) {
+    if (['spike-premium','shoe-app-premium','trenzo-luxury','sleek-beige','sleek-dark','sleek-editorial','saffron-table','atelier-bloom','mono-market','noir-gilt','kicks-3d','vert-slide','aero-drift'].includes(t.id)) {
       setTimeout(()=> {
         document.getElementById('premium-editor-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }, 150)
@@ -1087,6 +1156,7 @@ Upgrade to unlock all 8 Advanced themes.`)
 
 
   const sidebarNav = [
+    { id: 'overview', label: 'Overview', Icon: IconHome },
     { id: 'themes', label: 'Themes', Icon: IconThemes },
     { id: 'products', label: 'Products', Icon: IconProducts, badge: `${products.length}/${productLimit === 999999 ? '∞' : productLimit}` },
     { id: 'orders', label: 'Orders', Icon: IconOrders, pro: !isAdvanced },
@@ -1096,8 +1166,8 @@ Upgrade to unlock all 8 Advanced themes.`)
   ] as const
 
   /* ---------------- SHARED VIEW HELPERS ---------------- */
-  const tabLabel: Record<string, string> = { themes: 'Themes', products: 'Products', orders: 'Orders', store: 'Store', analytics: 'Analytics', payments: 'Plans & billing' }
-  const mobileLabel: Record<string, string> = { themes: 'Themes', products: 'Products', orders: 'Orders', store: 'Store', analytics: 'Analytics', payments: 'Plans' }
+  const tabLabel: Record<string, string> = { overview: 'Overview', themes: 'Themes', products: 'Products', orders: 'Orders', store: 'Store', analytics: 'Analytics', payments: 'Plans & billing' }
+  const mobileLabel: Record<string, string> = { overview: 'Home', themes: 'Themes', products: 'Products', orders: 'Orders', store: 'Store', analytics: 'Analytics', payments: 'Plans' }
   const maxLabel = (n: number) => (n === 999999 ? '∞' : String(n))
   const productPct = productLimit === 999999 ? 3 : Math.min(100, (products.length / productLimit) * 100)
   const limitReached = products.length >= productLimit
@@ -1123,6 +1193,214 @@ Upgrade to unlock all 8 Advanced themes.`)
       <span className="text-[11px] text-zinc-400 font-mono hidden lg:inline">{maxLabel(productLimit)} products, {maxLabel(imageLimit)} img</span>
       {isPremium && <span className="bg-[#0A0A0A] text-[#E8FF86] text-[10px] px-2 h-[18px] rounded-full font-bold hidden md:inline-flex items-center">Live</span>}
     </button>
+  )
+
+  /* ---------------- OVERVIEW PAGE ---------------- */
+  const setupSteps = [
+    { key: 'name', label: 'Add your business name', done: Boolean(profile?.business_name && profile.business_name.length > 2) },
+    { key: 'wa', label: 'Connect your WhatsApp number', done: Boolean(profile?.whatsapp_number && String(profile.whatsapp_number).length >= 10) },
+    { key: 'slug', label: 'Choose your store URL', done: Boolean(publishedSlug && publishedSlug.length >= 3) },
+    { key: 'product', label: 'Add your first product', done: products.length > 0 },
+    { key: 'theme', label: 'Pick and publish a theme', done: Boolean(profile?.store_theme) },
+  ]
+  const setupDone = setupSteps.filter(s => s.done).length
+  const setupPct = Math.round((setupDone / setupSteps.length) * 100)
+  const recentProducts = products.slice(0, 4)
+
+  const overviewPage = (
+    <div className="dw-page dw-stagger">
+      {/* Welcome hero */}
+      <section className="mb-6 overflow-hidden rounded-[24px] border border-zinc-200/80 bg-white shadow-[0_14px_38px_-28px_rgba(10,10,10,0.22)]">
+        <div className="flex flex-col gap-5 p-5 md:flex-row md:items-center md:justify-between md:px-7 md:py-6">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2.5 py-1 text-zinc-600">
+                <span className={`h-1.5 w-1.5 rounded-full ${publishedSlug && products.length ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                Dashboard
+              </span>
+              <span>{!publishedSlug ? 'Finish setup to publish your link' : products.length ? 'Your storefront is ready to share' : 'Add your first product to get started'}</span>
+            </div>
+            <h2 className="mt-3 truncate text-[25px] font-extrabold tracking-[-0.04em] text-zinc-950 md:text-[30px]">
+              Welcome back, {profile?.business_name || 'store owner'}
+            </h2>
+            <p className="mt-1 max-w-xl text-[12.5px] leading-5 text-zinc-500">
+              Your products, storefront design, and customer orders — all in one place.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {publishedSlug ? (
+              <a href={`/s/${publishedSlug}`} target="_blank" rel="noopener noreferrer" className={`${BTN_LIGHT} h-10 px-4 text-[12px]`}><IconExternal c="h-3.5 w-3.5" />View storefront</a>
+            ) : (
+              <button type="button" onClick={() => setActiveTab('store')} className={`${BTN_LIGHT} h-10 px-4 text-[12px]`}>Finish store setup <span aria-hidden>→</span></button>
+            )}
+            <button type="button" onClick={() => { setActiveTab('products'); setTimeout(() => document.getElementById('dw-add-product')?.scrollIntoView({ behavior: 'smooth' }), 150) }} className={`${BTN_DARK} h-10 px-4 text-[12px]`}><IconPlus c="h-3.5 w-3.5" />Add product</button>
+          </div>
+        </div>
+        <div className="grid border-t border-zinc-200/80 sm:grid-cols-4">
+          <button type="button" onClick={() => setActiveTab('products')} className="group border-b border-zinc-200/80 px-5 py-4 text-left transition hover:bg-zinc-50 sm:border-b-0 sm:border-r md:px-7">
+            <span className="flex items-center justify-between gap-3 text-[11px] font-medium text-zinc-500"><span>Products</span><span className="font-mono text-zinc-400">{maxLabel(productLimit)} max</span></span>
+            <span className="mt-1 block text-[21px] font-bold tracking-[-0.04em] text-zinc-950">{products.length}<span className="ml-1 text-[12px] font-medium text-zinc-400">items</span></span>
+            <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-zinc-100"><span className="block h-full rounded-full bg-[#0A0A0A] transition-all" style={{ width: `${productPct}%` }} /></span>
+          </button>
+          <button type="button" onClick={() => setActiveTab('orders')} className="group border-b border-zinc-200/80 px-5 py-4 text-left transition hover:bg-zinc-50 sm:border-b-0 sm:border-r md:px-7">
+            <span className="flex items-center justify-between gap-3 text-[11px] font-medium text-zinc-500"><span>Orders</span>{newOrdersCount > 0 && <span className="rounded-full bg-[#E8FF86] px-1.5 py-0.5 text-[10px] font-bold text-black">{newOrdersCount} new</span>}</span>
+            <span className="mt-1 block text-[21px] font-bold tracking-[-0.04em] text-zinc-950">{ordersCount}<span className="ml-1 text-[12px] font-medium text-zinc-400">total</span></span>
+            <span className="mt-2 block text-[10.5px] text-zinc-400 font-mono">{isAdvanced ? `${money(totalRevenue)} revenue` : 'Upgrade to Advanced →'}</span>
+          </button>
+          <button type="button" onClick={() => setActiveTab('themes')} className="group border-b border-zinc-200/80 px-5 py-4 text-left transition hover:bg-zinc-50 sm:border-b-0 sm:border-r md:px-7">
+            <span className="block text-[11px] font-medium text-zinc-500">Active theme</span>
+            <span className="mt-1 flex items-center gap-2 text-[16px] font-bold tracking-[-0.03em] text-zinc-950"><span className="grid h-7 w-7 place-items-center rounded-lg" style={{ background: currentTheme.colors?.accent || '#E8FF86' }}>✦</span>{currentTheme.name}</span>
+            <span className="mt-1 block text-[10.5px] text-zinc-400">{currentTier} · click to customize</span>
+          </button>
+          <button type="button" onClick={() => setActiveTab('payments')} className="group px-5 py-4 text-left transition hover:bg-zinc-50 md:px-7">
+            <span className="block text-[11px] font-medium text-zinc-500">Your plan</span>
+            <span className="mt-1 block text-[21px] font-bold tracking-[-0.04em] text-zinc-950">{currentPlanDef.name}</span>
+            <span className="mt-1 block text-[10.5px] text-zinc-400">{maxLabel(productLimit)} products · {maxLabel(imageLimit)} img</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Quick actions + Setup checklist */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 mb-6">
+        <section className="lg:col-span-2 rounded-[24px] border border-zinc-200/80 bg-white p-5 md:p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-[15px] font-extrabold tracking-[-0.025em]">Quick actions</h3>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onClick={() => { setActiveTab('products'); setTimeout(() => document.getElementById('dw-add-product')?.scrollIntoView({ behavior: 'smooth' }), 150) }} className={`${BTN_DARK} dw-shine h-auto !py-4 !px-4 !justify-start !rounded-2xl text-left`}>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10"><IconPlus c="h-5 w-5" /></span>
+              <span className="ml-3">
+                <span className="block text-[14px] font-bold">Add product</span>
+                <span className="block text-[11.5px] text-white/60">Upload photo, set price, publish</span>
+              </span>
+            </button>
+            <button type="button" onClick={copyLink} className={`${BTN_LIME} dw-shine h-auto !py-4 !px-4 !justify-start !rounded-2xl text-left`}>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-black/10"><IconUpload c="h-5 w-5 rotate-[-25deg]" /></span>
+              <span className="ml-3">
+                <span className="block text-[14px] font-bold">Share store link</span>
+                <span className="block text-[11.5px] text-black/60">Copy link & send to customers</span>
+              </span>
+            </button>
+            <button type="button" onClick={() => setActiveTab('themes')} className={`${BTN_LIGHT} h-auto !py-4 !px-4 !justify-start !rounded-2xl text-left`}>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100"><IconThemes c="h-5 w-5" /></span>
+              <span className="ml-3">
+                <span className="block text-[14px] font-bold">Customize theme</span>
+                <span className="block text-[11.5px] text-zinc-500">{currentTier} · {currentTheme.name}</span>
+              </span>
+            </button>
+            {publishedSlug ? (
+              <a href={`/s/${publishedSlug}`} target="_blank" rel="noopener noreferrer" className={`${BTN_LIGHT} h-auto !py-4 !px-4 !justify-start !rounded-2xl text-left no-underline`}>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100"><IconExternal c="h-5 w-5" /></span>
+                <span className="ml-3">
+                  <span className="block text-[14px] font-bold">Preview storefront</span>
+                  <span className="block text-[11.5px] text-zinc-500 font-mono truncate">/s/{publishedSlug}</span>
+                </span>
+              </a>
+            ) : (
+              <button type="button" onClick={() => setActiveTab('store')} className={`${BTN_LIGHT} h-auto !py-4 !px-4 !justify-start !rounded-2xl text-left`}>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100"><IconStore c="h-5 w-5" /></span>
+                <span className="ml-3">
+                  <span className="block text-[14px] font-bold">Finish setup</span>
+                  <span className="block text-[11.5px] text-zinc-500">Complete your store profile</span>
+                </span>
+              </button>
+            )}
+          </div>
+        </section>
+
+        <section className="rounded-[24px] border border-zinc-200/80 bg-white p-5 md:p-6">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-[15px] font-extrabold tracking-[-0.025em]">Setup checklist</h3>
+            <span className="text-[11px] font-mono text-zinc-500">{setupDone}/{setupSteps.length}</span>
+          </div>
+          <div className="h-1.5 rounded-full bg-zinc-100 overflow-hidden mb-4">
+            <div className="dw-grow h-full rounded-full bg-[#0A0A0A]" style={{ width: `${setupPct}%` }} />
+          </div>
+          <ul className="space-y-2">
+            {setupSteps.map((s, i) => (
+              <li key={s.key} className={cn(
+                'flex items-center gap-3 rounded-xl p-2.5 transition-colors',
+                s.done ? 'bg-emerald-50/60' : i === setupDone ? 'bg-[#E8FF86]/20' : ''
+              )}>
+                <div className={cn(
+                  'grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold',
+                  s.done ? 'bg-emerald-500 text-white' : i === setupDone ? 'bg-[#0A0A0A] text-white' : 'bg-zinc-200 text-zinc-500'
+                )}>
+                  {s.done ? <IconCheck c="w-3 h-3" /> : i + 1}
+                </div>
+                <span className={cn('text-[12.5px]', s.done ? 'text-zinc-500 line-through' : 'text-zinc-800 font-medium')}>{s.label}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      {/* Recent products + Plan card */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section className="lg:col-span-2 rounded-[24px] border border-zinc-200/80 bg-white p-5 md:p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h3 className="text-[15px] font-extrabold tracking-[-0.025em]">Recent products</h3>
+            <button type="button" onClick={() => setActiveTab('products')} className={`${UI.focus} text-[12px] font-semibold text-zinc-600 hover:text-zinc-900 bg-transparent border-none cursor-pointer inline-flex items-center gap-1`}>
+              View all <IconExternal c="w-3 h-3" />
+            </button>
+          </div>
+          {recentProducts.length === 0 ? (
+            <div className="rounded-2xl border-2 border-dashed border-zinc-200 p-8 text-center">
+              <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-zinc-100"><IconProducts c="h-6 w-6 text-zinc-400" /></div>
+              <div className="text-[14px] font-bold text-zinc-800">No products yet</div>
+              <div className="mt-1 text-[12px] text-zinc-500">Add your first product to start selling</div>
+              <button type="button" onClick={() => { setActiveTab('products'); setTimeout(() => document.getElementById('dw-add-product')?.scrollIntoView({ behavior: 'smooth' }), 150) }} className={`${BTN_DARK} mt-4 h-9 px-4 text-[12px]`}><IconPlus c="w-3.5 h-3.5" />Add product</button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {recentProducts.map(p => {
+                const imgs = normalizeProductImages(p)
+                return (
+                  <button key={p.id} type="button" onClick={() => setActiveTab('products')} className="group overflow-hidden rounded-xl border border-zinc-200/80 bg-white text-left transition hover:border-zinc-300 hover:shadow-[0_12px_24px_-18px_rgba(0,0,0,0.2)]">
+                    <div className="aspect-square bg-zinc-50 overflow-hidden">
+                      <img src={imgs[0]} alt={p.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    </div>
+                    <div className="p-2.5">
+                      <div className="truncate text-[12.5px] font-semibold tracking-[-0.01em]">{p.name}</div>
+                      <div className="mt-0.5 font-mono text-[11.5px] text-zinc-500">Rs. {Number(p.price).toLocaleString('en-PK')}</div>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-[24px] bg-[#0A0A0A] text-white p-5 md:p-6 relative overflow-hidden">
+          <div aria-hidden className="dw-aurora a" />
+          <div className="relative">
+            <div className="flex items-center gap-2">
+              {isPremium && <LiveDot />}
+              <span className="text-[12px] font-semibold">{currentPlanDef.name} plan</span>
+            </div>
+            <div className="mt-3 text-[11px] text-white/40 leading-relaxed">
+              {maxLabel(productLimit)} products · {maxLabel(imageLimit)} images per product
+            </div>
+            <div className="mt-4 h-1 rounded-full bg-white/10 overflow-hidden">
+              <div className="h-full rounded-full bg-[#E8FF86] shadow-[0_0_12px_rgba(232,255,134,0.6)]" style={{ width: `${productPct}%` }} />
+            </div>
+            <div className="mt-3 font-mono text-[11px] text-white/50">{products.length} / {maxLabel(productLimit)}</div>
+            <div className="mt-5 space-y-2">
+              {!isPremium ? (
+                <button type="button" onClick={() => setActiveTab('payments')} className={`${BTN} w-full h-10 bg-[#E8FF86] text-black text-[13px] hover:brightness-95 dw-shine dw-magnet`}>Upgrade plan</button>
+              ) : (
+                <div className={`${BTN} w-full h-10 bg-[#E8FF86]/10 text-[#E8FF86] text-[13px] border border-[#E8FF86]/30 dw-idle inline-flex items-center justify-center gap-1.5`}><IconCheck c="w-4 h-4" /> Premium active</div>
+              )}
+              {publishedSlug && (
+                <a href={`/s/${publishedSlug}`} target="_blank" rel="noopener noreferrer" className={`${BTN} w-full h-10 bg-white/5 text-white text-[12px] border border-white/10 hover:bg-white/10 no-underline inline-flex items-center justify-center gap-1.5`}>
+                  <IconExternal c="w-3.5 h-3.5" /> View live store
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
   )
 
   /* ---------------- THEMES PAGE ---------------- */
@@ -1379,7 +1657,7 @@ Upgrade to unlock all 8 Advanced themes.`)
 
   /* ---------------- PRODUCTS PAGE ---------------- */
   const productsPage = (
-    <div className="dw-page dw-stagger">
+    <div id="dw-add-product" className="dw-page dw-stagger">
       <PageHeader
         title="Products"
         subtitle={`${products.length} of ${productLimit === 999999 ? '∞' : productLimit} used, ${imageLimit === 999999 ? 'unlimited' : imageLimit} image${imageLimit !== 1 ? 's' : ''} per product`}
@@ -2095,6 +2373,7 @@ Upgrade to unlock all 8 Advanced themes.`)
         </div>
 
         <main className="max-w-6xl mx-auto px-4 md:px-8 py-6 md:py-10 pb-28 md:pb-14">
+          {activeTab === 'overview' && overviewPage}
           {activeTab === 'themes' && themesPage}
           {activeTab === 'products' && productsPage}
           {activeTab === 'orders' && ordersPage}
@@ -2107,8 +2386,8 @@ Upgrade to unlock all 8 Advanced themes.`)
       {/* Mobile bottom navigation */}
       <nav aria-label="Primary" className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/80 backdrop-blur-md border-t border-zinc-200/80 pb-[env(safe-area-inset-bottom)]">
         <div className="relative grid grid-cols-6 px-1.5 pt-2 pb-2">
-          <span aria-hidden className="absolute top-[10px] h-7 w-12 rounded-full bg-[#E8FF86] transition-[left] duration-500 ease-[cubic-bezier(.2,.9,.25,1.05)]" style={{ left: `calc(6px + (100% - 12px) * ${(activeIdx + 0.5) / 6} - 24px)` }} />
-          {sidebarNav.map(item => {
+          <span aria-hidden className="absolute top-[10px] h-7 w-11 rounded-full bg-[#E8FF86] transition-[left] duration-500 ease-[cubic-bezier(.2,.9,.25,1.05)]" style={{ left: `calc(6px + (100% - 12px) * ${(Math.min(activeIdx, 5) + 0.5) / 6} - 22px)` }} />
+          {sidebarNav.slice(0, 6).map(item => {
             const active = activeTab === item.id
             return (
               <button

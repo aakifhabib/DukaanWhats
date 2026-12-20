@@ -5,3 +5,16 @@ node_modules
 !.env.local.example
 *.tsbuildinfo
 .DS_Store
+tsconfig.tsbuildinfo
+
+# Capacitor
+.capacitor/
+
+# iOS (when added later)
+ios/App/App/build
+ios/Pods
+ios/.symlinks
+ios/build
+ios/App/Pods
+ios/DerivedData
+ios/.swiftpm

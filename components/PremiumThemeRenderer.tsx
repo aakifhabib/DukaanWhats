@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { useOptionalStoreLocale } from '@/lib/storeLocale'
 
 /* =====================================================================
@@ -19,7 +19,7 @@ import { useOptionalStoreLocale } from '@/lib/storeLocale'
    and the editor's field schema (so EVERYTHING in a theme is editable).
    ===================================================================== */
 
-type ThemeId = 'spike-premium' | 'shoe-app-premium' | 'trenzo-luxury' | 'sleek-beige' | 'sleek-dark' | 'sleek-editorial' | 'saffron-table' | 'atelier-bloom' | 'mono-market' | 'noir-gilt'
+type ThemeId = 'spike-premium' | 'shoe-app-premium' | 'trenzo-luxury' | 'sleek-beige' | 'sleek-dark' | 'sleek-editorial' | 'saffron-table' | 'atelier-bloom' | 'mono-market' | 'noir-gilt' | 'kicks-3d' | 'vert-slide' | 'aero-drift'
 
 /* ----------------------------- product helpers ----------------------------- */
 function toList(v: any): string[] {
@@ -230,11 +230,32 @@ const EXTRA: Record<ThemeId, Section> = {
     ta('storyText', 'House note'),
     t('signatureLine', 'Signature line'),
   ] },
+  'kicks-3d': { id: 'drops', label: 'Drop details', sub: 'Watermarks, edition line and features', fields: [
+    t('editionLabel', 'Edition label (e.g. DROP 01)'),
+    t('watermarkMain', 'Big watermark word (top-left of card on hover)'),
+    t('watermarkSub', 'Smaller watermark word (bottom-right of card on hover)'),
+    { key: 'features', label: 'Feature strip', type: 'list', max: 4, items: [{ key: 'title', label: 'Title' }, { key: 'desc', label: 'Description', multiline: true }] },
+  ] },
+  'vert-slide': { id: 'slide', label: 'Collection notes', sub: 'Category kicker, edition line, and feature strip', fields: [
+    t('editionLabel', 'Edition kicker above the title (e.g. NEW SEASON / SS26)'),
+    t('verticalLabel', 'Label shown inside the vertical dark tab (e.g. SHOP)'),
+    { key: 'features', label: 'Feature strip under hero CTA', type: 'list', max: 4, items: [{ key: 'title', label: 'Title' }, { key: 'desc', label: 'Description', multiline: true }] },
+  ] },
+  'aero-drift': { id: 'aero', label: 'Stage & specs', sub: 'Member badge, product specs and free-shipping bar', fields: [
+    t('memberLabel', 'Member tier label (e.g. GOLD)'),
+    t('modelLabel', 'Spec block title (e.g. SNEAKERS)'),
+    { key: 'specs', label: 'Hexagon spec chips', type: 'list', max: 3, items: [{ key: 'title', label: 'Title (e.g. Plushfoam sole)' }, { key: 'label', label: 'Tag (e.g. CUSHION)' }] },
+    t('priceFull', 'Full price label', { half: true, placeholder: '150' }),
+    t('shipLabel', 'Free-shipping label', { half: true, placeholder: 'free shipping' }),
+    t('sizeKey', 'Size-guide key (single letter)', { placeholder: 'X' }),
+    t('wishKey', 'Wishlist key', { placeholder: 'Y' }),
+    t('bagKey', 'Add-to-bag key', { placeholder: 'B' }),
+  ] },
 }
 
 export function buildSchema(themeId: string): Section[] {
   const id = (EXTRA[themeId as ThemeId] ? themeId : 'spike-premium') as ThemeId
-  const second = ['sleek-beige', 'sleek-editorial', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'noir-gilt'].includes(id)
+  const second = ['sleek-beige', 'sleek-editorial', 'trenzo-luxury', 'saffron-table', 'atelier-bloom', 'noir-gilt', 'kicks-3d', 'vert-slide', 'aero-drift'].includes(id)
   const hero: Section = { id: 'hero', label: 'Hero', sub: 'Headline, buttons and header image', fields: heroFields([], second) }
   return [BRAND, hero, EXTRA[id], HIGHLIGHTS, COLLECTION, PRODUCT, CART, SOCIALS, FOOTER]
 }
@@ -344,6 +365,39 @@ const DEFAULTS: Record<ThemeId, Record<string, any>> = {
     collectionTitle: 'The signature collection', collectionSubtitle: 'A focused edit, chosen piece by piece', brands: ['All', 'Signature', 'New', 'Sale'],
     footerAbout: 'An independent edit of considered pieces and enduring details.', showStats: false, stats: [], trustBadges: ['WhatsApp ordering', 'Cash on delivery'],
     deliveryNote: 'Delivery details are confirmed when you order.', returnNote: 'Contact us on WhatsApp for help with an exchange.',
+  },
+  'kicks-3d': {
+    accent: '#9bdc28', headerLabel: 'KICKS/3D', announcement: 'NEW DROP LIVE • 3D PREVIEW • CASH ON DELIVERY • FREE SHIPPING',
+    heroBadge: 'LIMITED DROP', heroTitle: 'Pick your pair.\nWatch it lift.', heroSubtitle: 'Hover any card to watch your next pair lift off the shelf. Premium drops, immersive preview, delivered to your door.',
+    ctaText: 'Shop the drop', secondaryCta: 'Open bag', featuredLabel: 'FEATURED',
+    editionLabel: 'DROP 01 / 2026', watermarkMain: '', watermarkSub: 'DROP',
+    features: [{ title: '24H dispatch', desc: 'Every order ships within a day.' }, { title: 'Cash on delivery', desc: 'Pay when it arrives at your door.' }, { title: '7-day returns', desc: 'Not right? Send it back, no questions.' }],
+    collectionTitle: 'The Drop', collectionSubtitle: 'Hover any card to see it lift off', brands: ['All', 'New', 'Hot', 'Sale'],
+    footerAbout: 'Limited drops. Immersive previews. Delivered fast with cash on delivery.', showStats: true,
+  },
+  'vert-slide': {
+    accent: '#FF5151', headerLabel: 'VERTEX', announcement: 'NEW ARRIVALS • FREE SHIPPING OVER RS.3000 • CASH ON DELIVERY',
+    heroBadge: 'THE NEW COLLECTION', heroTitle: 'Pieces that\nslide into\nyour day.', heroSubtitle: 'Hover any card to watch your next favourite piece step forward. Crafted essentials in soft tones, made to be worn and loved.',
+    ctaText: 'Shop the collection', secondaryCta: 'Open bag', featuredLabel: 'FEATURED',
+    editionLabel: 'NEW SEASON / 2026', verticalLabel: 'SHOP',
+    features: [{ title: 'Free shipping', desc: 'On orders over Rs. 3,000.' }, { title: 'Cash on delivery', desc: 'Pay when your parcel arrives.' }, { title: '7-day exchanges', desc: 'Not quite right? We will swap it.' }, { title: 'Soft fabrics', desc: 'Breathable cottons, washed linens.' }],
+    collectionTitle: 'The Collection', collectionSubtitle: 'Hover a card to see more', brands: ['All', 'New', 'Bestseller', 'Sale'],
+    footerAbout: 'Soft colours, considered shapes and easy pieces for everyday life. Designed in Pakistan, made carefully.', showStats: false,
+  },
+  'aero-drift': {
+    accent: '#FF8A3C', headerLabel: 'AERO', announcement: 'FEATHERLIGHT • FREE SHIPPING • CASH ON DELIVERY',
+    heroBadge: 'FEATHERLIGHT KNIT', heroTitle: 'Built for\nlong runs\nand everyday\ncity miles.', heroSubtitle: 'Featherlight knit upper on a sculpted foam sole. Pick your colourway, tap to add, and it is on its way.',
+    ctaText: 'Shop the drop', secondaryCta: 'View bag', featuredLabel: 'FEATURED',
+    memberLabel: 'GOLD', modelLabel: 'SNEAKERS',
+    specs: [{ title: 'Plushfoam sole', label: 'CUSHION' }, { title: 'Breathable knit', label: 'UPPER' }, { title: 'Recycled laces', label: 'ECO' }],
+    priceFull: '150', shipLabel: 'free shipping', sizeKey: 'X', wishKey: 'Y', bagKey: 'B',
+    collectionTitle: 'The full line-up', collectionSubtitle: 'Swipe, scroll or tap to explore every colourway',
+    brands: ['All', 'New', 'Running', 'Lifestyle', 'Sale'],
+    footerAbout: 'Performance sneakers and everyday essentials delivered across Pakistan with cash on delivery.',
+    deliveryNote: 'Ships within 24 hours. Cash on delivery available nationwide.',
+    returnNote: '7-day easy returns on unworn pairs with the box intact.',
+    showStats: true,
+    stats: [{ value: '2.2k+', label: 'Orders' }, { value: '4.9★', label: 'Rating' }, { value: 'COD', label: 'Available' }],
   },
 }
 
@@ -550,8 +604,14 @@ function useStore(props: any, themeId: string) {
   }
 
   const m = (n: number) => `${c.currency || 'Rs.'} ${fmt(n)}`
-  const rawDigits = String(profile?.whatsapp_number || '').replace(/\D/g, '')
-  const digits = rawDigits.startsWith('00') ? rawDigits.slice(2) : rawDigits.startsWith('0') ? `92${rawDigits.slice(1)}` : rawDigits
+  const digits = (() => {
+    const d = String(profile?.whatsapp_number || '').replace(/\D/g, '')
+    if (!d) return ''
+    if (d.startsWith('00')) return d.slice(2)
+    if (d.startsWith('0') && d.length >= 10 && d.length <= 11) return `92${d.slice(1)}`
+    if (d.length === 10 && d.startsWith('3')) return `92${d}`
+    return d
+  })()
   const storeUrl = typeof window !== 'undefined' ? (profile?.store_slug ? `${window.location.origin}/s/${profile.store_slug}` : window.location.href) : ''
   const scrollTo = (e: React.MouseEvent, id: string) => { (e.currentTarget as HTMLElement).ownerDocument.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   const heroImg = c.heroImage || products[0]?.images[0] || ''
@@ -956,7 +1016,11 @@ function safeSocialHref(platform: string, value: unknown): string | null {
   let href = String(value || '').trim()
   if (!href) return null
   if (platform === 'instagram' && /^@[\w.]+$/.test(href)) href = `https://instagram.com/${href.slice(1)}`
-  if (platform === 'whatsapp' && /^[+\d\s().-]+$/.test(href)) href = `https://wa.me/${href.replace(/\D/g, '')}`
+  if (platform === 'whatsapp' && /^[+\d\s().-]+$/.test(href)) {
+    const d = href.replace(/\D/g, '')
+    const normalized = d.startsWith('00') ? d.slice(2) : d.startsWith('0') && d.length >= 10 && d.length <= 11 ? `92${d.slice(1)}` : d.length === 10 && d.startsWith('3') ? `92${d}` : d
+    href = `https://wa.me/${normalized}`
+  }
   try {
     const parsed = new URL(href)
     return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : null
@@ -2385,6 +2449,1507 @@ function NoirGiltTheme({ S }: { S: any }) {
   )
 }
 
+/* ---------- Kicks3dTheme (3D Nike-style lift cards) ---------- */
+const KICKS_SKIN: Skin = {
+  root: 'bg-[#131313] text-white',
+  panel: 'bg-[#232323] text-white rounded-[20px] border border-white/10',
+  drawer: 'bg-[#1a1a1a] text-white border-l border-white/10',
+  scrim: 'bg-black/70 backdrop-blur-sm',
+  muted: 'text-white/55', line: 'border-white/10', soft: 'bg-white/5',
+  chip: 'border-white/20 hover:border-[var(--pm-accent)]', chipOn: 'bg-[var(--pm-accent)] text-black border-[var(--pm-accent)]', chipR: 'rounded-full',
+  btn: 'bg-[var(--pm-accent)] text-black rounded-full font-black', btnAlt: 'border border-white/30 text-white rounded-full hover:border-[var(--pm-accent)] hover:text-[var(--pm-accent)]',
+  input: 'bg-[#232323] border border-white/15 text-white focus:border-[var(--pm-accent)] rounded-full',
+  title: 'font-black italic tracking-tight', dock: 'bg-[#131313]/95 backdrop-blur border-white/10',
+}
+
+/* Four card variants: the original green/blue/red + one premium violet (the
+   "one more premium" add-on the user asked for). Cards cycle variants by index. */
+const KICKS_VARIANTS = [
+  { color: '#9bdc28' }, /* Nike lime */
+  { color: '#1da3c3' }, /* cyan */
+  { color: '#eb0e2f' }, /* crimson */
+  { color: '#b026ff' }, /* premium violet add-on */
+] as const
+
+function KickCard({ p, S, index }: any) {
+  const pct = discountPct(p)
+  const st = stockState(p)
+  const variant = KICKS_VARIANTS[index % KICKS_VARIANTS.length]
+  const col = variant.color
+  const wmMain = (S.c.watermarkMain || (S.c.headerLabel || 'K').charAt(0) || 'K').toUpperCase()
+  const wmSub  = (S.c.watermarkSub || 'DROP').toUpperCase()
+  const radialBg = `radial-gradient(ellipse at right top, ${col}ed 0%, #232323 47%, #232323 100%)`
+  const gradientBorder = `linear-gradient(45deg, #232323, #232323, #232323, #232323, ${col}) border-box`
+  return (
+    <article className="kicks-box group relative mx-auto" style={{ ['--kc' as any]: col, ['--kb' as any]: radialBg, ['--kborder' as any]: gradientBorder }}>
+      <span className="kicks-circle" aria-hidden />
+      <span className="kicks-wm kicks-wm--tl">{wmMain}</span>
+      <span className="kicks-wm kicks-wm--br">{wmSub}</span>
+      <button type="button" onClick={() => S.openProduct(p)} aria-label={`View ${p.name}`} className="kicks-product">
+        <Img src={p.images[0]} alt={p.name} className={`max-w-full max-h-[260px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)] ${st === 'out' ? 'opacity-50 grayscale' : ''}`} />
+      </button>
+      <h3 className="kicks-name">{p.name}</h3>
+      <div className="kicks-price"><PriceLine p={p} S={S} big="text-[15px] font-black" strike="text-[11px] opacity-50 line-through" /></div>
+      <div className="absolute top-4 left-4 flex flex-col gap-1.5 pointer-events-none z-20">
+        {S.isHot(p) && <span className="h-6 px-2.5 inline-flex items-center rounded-full bg-black/70 backdrop-blur text-[10px] font-black tracking-widest text-[var(--kc)]">HOT</span>}
+        {pct > 0 && <span className="h-6 px-2.5 inline-flex items-center rounded-full bg-[var(--kc)] text-black text-[10px] font-black tracking-widest">−{pct}%</span>}
+        {st === 'low' && <span className="h-6 px-2.5 inline-flex items-center rounded-full bg-black/70 text-red-400 text-[10px] font-black tracking-widest">ONLY {p.stock} LEFT</span>}
+      </div>
+      <button type="button" onClick={() => S.toggleWish(p.id)} aria-label="Save" aria-pressed={S.isWished(p.id)} className={`absolute top-4 right-4 w-9 h-9 grid place-items-center rounded-full z-20 backdrop-blur-md transition ${S.isWished(p.id) ? 'bg-[var(--kc)] text-black' : 'bg-white/10 text-white hover:bg-white/20'}`}><Ic.heart c="w-4 h-4" fill={S.isWished(p.id)} /></button>
+      {st === 'out'
+        ? <span className="kicks-buy kicks-buy--disabled">Sold out</span>
+        : <button type="button" onClick={() => S.quickAdd(p)} className="kicks-buy">Add to bag</button>}
+    </article>
+  )
+}
+
+function Kicks3dTheme({ S }: { S: any }) {
+  const { c, filtered } = S
+  const brands = S.chips
+  const first = S.products[0]
+  const lines = splitLines(c.heroTitle)
+  const features = Array.isArray(c.features) ? c.features.slice(0, 4) : []
+  const initial = (c.headerLabel || 'K').charAt(0).toUpperCase()
+  return (
+    <div id="top" ref={S.rootRef} style={S.cssVars} className={`kicks-root relative min-h-screen antialiased overflow-x-clip ${KICKS_SKIN.root}`}>
+      <style>{PM_BASE_CSS + `
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;0,800;0,900;1,900&display=swap');
+.kicks-root{font-family:'Poppins',system-ui,sans-serif;background:#131313}
+
+/* ------- 3D product card (adapted from the Nike-style snippet the user provided) ------- */
+.kicks-box{
+  position:relative; transform-style:preserve-3d;
+  width:300px; height:400px; margin:10px;
+  border-radius:20px;
+  background:var(--kb);
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+  overflow:visible;
+}
+/* Gradient-accented border ring via masked ::before (matches the
+   -webkit-mask-composite technique from the original snippet) */
+.kicks-box::before{
+  position:absolute; content:"";
+  top:0; left:0;
+  width:100%; height:100%;
+  border-radius:2.25rem;
+  z-index:1; pointer-events:none;
+  border:0.155rem solid transparent;
+  background:var(--kborder);
+  -webkit-mask:linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite:destination-out;
+  mask-composite:exclude;
+}
+/* Italic watermarks that fade in on hover */
+.kicks-wm{
+  position:absolute; font-weight:900; font-style:italic;
+  color:#fff; opacity:0; pointer-events:none;
+  transition:opacity .5s ease;
+  line-height:1; white-space:nowrap;
+  z-index:2;
+}
+.kicks-wm--tl{ top:20px;  left:20px;  font-size:6em;   transform:translateZ(20px); }
+.kicks-wm--br{ bottom:20px; right:20px; font-size:4.5em; transform:translateZ(20px); }
+.kicks-box:hover .kicks-wm{ opacity:.04; }
+/* White disc that slides forward in 3D */
+.kicks-circle{
+  position:absolute; top:50%; left:50%;
+  width:200px; height:200px; border-radius:50%;
+  background:#fff;
+  transform:translate3d(-50%,-50%,0);
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+  z-index:3;
+}
+.kicks-box:hover .kicks-circle{ transform:translate3d(-50%,-50%,35px); }
+/* Product image — floats out of the card on hover */
+.kicks-product{
+  position:absolute; top:50%; left:50%;
+  max-width:300px;
+  z-index:4;
+  transform:translate3d(-50%,-50%,0) rotate(-15deg);
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+  padding:0; margin:0; background:transparent; border:0;
+  display:block;
+}
+.kicks-box:hover .kicks-product{
+  transform:translate3d(-50%,-50%,100px) rotate(-15deg);
+}
+/* Name slides down from the top */
+.kicks-name{
+  position:absolute; top:0; left:0; right:0;
+  text-align:center; font-weight:900;
+  color:#fff;
+  transform:translate3d(0,0,75px);
+  width:100%;
+  opacity:0; z-index:10;
+  transition:all .55s cubic-bezier(.4,0,.2,1);
+  margin:0;
+}
+.kicks-box:hover .kicks-name{ top:40px; opacity:1; }
+/* Price fades in just above the buy button */
+.kicks-price{
+  position:absolute; bottom:0; left:50%;
+  transform:translate3d(-50%,0,70px);
+  color:#fff;
+  opacity:0; z-index:10;
+  transition:all .55s cubic-bezier(.4,0,.2,1);
+  display:flex; justify-content:center; gap:8px; align-items:baseline;
+  white-space:nowrap;
+}
+.kicks-box:hover .kicks-price{ opacity:1; bottom:76px; }
+/* Add-to-bag CTA slides up from the bottom */
+.kicks-buy{
+  position:absolute; bottom:0; left:50%;
+  transform:translate3d(-50%,0,75px);
+  color:#fff; background:#333;
+  padding:10px 25px; border-radius:30px; border:0; cursor:pointer;
+  text-decoration:none; font-weight:900;
+  opacity:0; z-index:10; white-space:nowrap;
+  transition:all .55s cubic-bezier(.4,0,.2,1);
+}
+.kicks-buy:hover{ filter:brightness(1.1) }
+.kicks-box:hover .kicks-buy{ bottom:30px; opacity:1; background:var(--kc); color:#000; box-shadow:0 14px 30px -12px var(--kc); }
+.kicks-buy--disabled{
+  background:#555 !important; color:#fff !important; pointer-events:none;
+  box-shadow:none !important;
+}
+.kicks-box:hover{ transform:translateY(-6px) }
+@media (prefers-reduced-motion:reduce){
+  .kicks-box,.kicks-circle,.kicks-product,.kicks-name,.kicks-price,.kicks-buy,.kicks-wm{transition-duration:.001ms!important}
+}
+/* page chrome */
+.kicks-marquee{display:flex;animation:kicksMarq 28s linear infinite}
+@keyframes kicksMarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.kicks-cta{background:var(--pm-accent);color:#000;font-weight:900;border-radius:999px;padding:14px 28px;letter-spacing:.04em;transition:transform .25s ease,box-shadow .25s ease;border:0;cursor:pointer}
+.kicks-cta:hover{transform:translateY(-2px);box-shadow:0 18px 30px -14px var(--pm-accent)}
+`}</style>
+
+      {c.showAnnouncement && c.announcement && (
+        <div className="bg-[var(--pm-accent)] text-black h-9 flex items-center overflow-hidden text-[11px] font-black tracking-[0.18em]">
+          <div className="kicks-marquee flex whitespace-nowrap gap-10 pr-10">
+            {Array.from({ length: 8 }).map((_, k) => <span key={k} className="flex items-center gap-10">{c.announcement}<span>✦</span></span>)}
+          </div>
+        </div>
+      )}
+
+      <header className="sticky top-0 z-30 bg-[#131313]/80 backdrop-blur-xl border-b border-white/10">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 h-[72px] flex items-center justify-between gap-4">
+          <a href="#top" className="flex items-center gap-3 min-w-0">
+            {c.logoImage
+              ? <img src={c.logoImage} alt="" className="h-10 w-10 rounded-xl object-cover" />
+              : <span className="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-[var(--pm-accent)] text-black font-black italic text-[20px]">{initial}</span>}
+            <span className="hidden sm:block font-black italic text-[18px] tracking-tight">{c.headerLabel}</span>
+          </a>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => S.setSavedOnly(!S.savedOnly)} aria-label="Saved" aria-pressed={S.savedOnly} className={`relative w-10 h-10 grid place-items-center rounded-full transition ${S.savedOnly ? 'bg-[var(--pm-accent)] text-black' : 'bg-white/10 text-white hover:bg-white/20'}`}><Ic.heart c="w-[18px] h-[18px]" fill={S.savedOnly} />{S.wish.length > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-red-500 text-white text-[10px] font-black">{S.wish.length}</span>}</button>
+            <button type="button" onClick={S.openCart} aria-label="Open bag" title="Open your bag" className="relative w-10 h-10 grid place-items-center rounded-full bg-white text-black transition hover:bg-[var(--pm-accent)]"><Ic.bag c="w-[18px] h-[18px]" />{S.cartCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-[var(--pm-accent)] text-black text-[10px] font-black ring-2 ring-[#131313]">{S.cartCount}</span>}</button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-[1280px] mx-auto px-4 md:px-6 pt-10 md:pt-16 pb-24">
+        <section className="relative grid lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-6 items-center min-h-[560px]">
+          <div>
+            {c.editionLabel && <div className="inline-flex items-center gap-3 text-[10.5px] font-black tracking-[0.28em] text-[var(--pm-accent)]"><span className="w-10 h-px bg-[var(--pm-accent)]" />{c.editionLabel}</div>}
+            <h1 className="mt-5 font-black italic text-[clamp(44px,8vw,104px)] leading-[0.9] tracking-tight">
+              {lines.map((l: string, i: number) => <span key={i} className="block">{l}</span>)}
+            </h1>
+            <p className="mt-5 max-w-[460px] text-[14px] leading-[1.7] text-white/65">{c.heroSubtitle}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button type="button" onClick={e => S.scrollTo(e, 'pm-collection')} className="kicks-cta inline-flex items-center gap-2">{c.ctaText}<Ic.right c="w-4 h-4" /></button>
+              {c.secondaryCta && <button type="button" onClick={S.openCart} className="h-[50px] px-6 rounded-full border border-white/25 text-white text-[13px] font-bold hover:border-[var(--pm-accent)] hover:text-[var(--pm-accent)] transition">{c.secondaryCta}</button>}
+            </div>
+            {features.length > 0 && (
+              <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-[640px]">
+                {features.map((f: any, i: number) => (
+                  <div key={i} className="border-l-2 border-[var(--pm-accent)] pl-3">
+                    <div className="text-[13px] font-black">{f.title}</div>
+                    <div className="text-[11px] text-white/50 mt-0.5 leading-snug">{f.desc}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          {first && (
+            <div className="relative flex justify-center lg:justify-end py-10 lg:py-0">
+              <div className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgba(155,220,40,0.2),transparent_60%)] blur-2xl" aria-hidden />
+              <div className="relative scale-[0.78] md:scale-95 pointer-events-none my-[-20px]"><KickCard p={first} S={S} index={0} /></div>
+              {c.featuredLabel && <span className="absolute top-2 left-1/2 -translate-x-1/2 lg:left-auto lg:right-0 h-7 px-3 inline-flex items-center rounded-full bg-black text-[var(--pm-accent)] text-[10px] font-black tracking-widest">{c.featuredLabel}</span>}
+            </div>
+          )}
+        </section>
+
+        {brands.length > 0 && (
+          <section className="mt-14">
+            <div className="flex gap-3 overflow-x-auto pm-sb pb-1">
+              {brands.map((b: string) => {
+                const on = S.active === b
+                return (
+                  <button type="button" key={b} onClick={() => S.setActive(b)} aria-pressed={on} className={`shrink-0 h-11 px-5 rounded-full font-black italic text-[13px] tracking-wide transition-all ${on ? 'bg-[var(--pm-accent)] text-black scale-105' : 'bg-white/5 text-white/70 hover:bg-white/10'}`}>{b}</button>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
+        {c.showSearch && <div className="mt-7 max-w-md">
+          <SearchBox S={S} id="kicks-search" inputClass={`h-12 px-5 ${KICKS_SKIN.input}`} icon="w-[18px] h-[18px]" />
+        </div>}
+
+        <section id="pm-collection" className="mt-14">
+          <div className="flex items-end justify-between flex-wrap gap-3">
+            <div>
+              <div className="text-[11px] font-black tracking-[0.28em] text-[var(--pm-accent)] italic">{c.collectionSubtitle}</div>
+              <h2 className="mt-1 font-black italic text-[clamp(36px,5vw,64px)] leading-none">{c.collectionTitle}</h2>
+            </div>
+            <div className="flex items-center gap-4 text-[12px] text-white/50 font-bold">
+              <span>{filtered.length} items</span>
+              {c.showSort && <SortSelect S={S} className="h-10 px-4 rounded-full bg-[#232323] border border-white/10 text-white text-[12px] font-bold" />}
+            </div>
+          </div>
+
+          <div className="mt-12 flex flex-wrap justify-center gap-x-10 gap-y-16 md:gap-x-14 md:gap-y-20 [perspective:1200px]">
+            {filtered.map((p: any, i: number) => <KickCard key={p.id} p={p} S={S} index={i} />)}
+          </div>
+
+          {filtered.length === 0 && (
+            <div className="mt-12 rounded-[20px] bg-[#232323] py-14 text-center">
+              <div className="text-[22px] font-black italic">Nothing in this drop</div>
+              <button type="button" onClick={() => { S.setQuery(''); S.setActive('All'); S.setSavedOnly(false) }} className="mt-5 kicks-cta">Reset filters</button>
+            </div>
+          )}
+        </section>
+
+        <footer className="mt-20 pt-10 border-t border-white/10">
+          <div className="grid md:grid-cols-[1.4fr_1fr] gap-8 items-end">
+            <div>
+              <div className="font-black italic text-[22px]">{c.headerLabel}</div>
+              <p className="mt-3 max-w-[480px] text-[13px] text-white/55 leading-[1.7]">{c.footerAbout}</p>
+            </div>
+            <div className="text-[12px] text-white/50 space-y-1 md:text-right">
+              {c.instagram && <div>IG <span className="text-[var(--pm-accent)] font-bold">{c.instagram}</span></div>}
+              {c.address && <div>{c.address}</div>}
+              <div>© {S.profile?.business_name || c.headerLabel}</div>
+            </div>
+          </div>
+        </footer>
+      </main>
+
+      <Overlays S={S} skin={KICKS_SKIN} layout="sheet" />
+    </div>
+  )
+}
+
+/* ---------- VertSlideTheme (vertical-tab sliding card — adapted from
+   the Open Sans / #FF5151 card snippet the user provided, elevated to a
+   full premium fashion storefront) ---------- */
+const VERT_SKIN: Skin = {
+  root: 'bg-[#FAF8F4] text-[#161616]',
+  panel: 'bg-white text-[#161616] rounded-[20px] border border-[#E8E4DC] shadow-[0_20px_50px_-30px_rgba(22,22,22,0.25)]',
+  drawer: 'bg-white text-[#161616] border-l border-[#E8E4DC]',
+  scrim: 'bg-[#161616]/40 backdrop-blur-sm',
+  muted: 'text-[#161616]/55', line: 'border-[#E8E4DC]', soft: 'bg-[#F4EFE6]',
+  chip: 'border border-[#D9D2C4] bg-white hover:border-[var(--pm-accent)]', chipOn: 'bg-[var(--pm-accent)] text-white border-[var(--pm-accent)]', chipR: 'rounded-full',
+  btn: 'bg-[#161616] text-white rounded-full font-bold hover:bg-[var(--pm-accent)]', btnAlt: 'border border-[#161616] text-[#161616] rounded-full hover:bg-[#161616] hover:text-white',
+  input: 'bg-white border border-[#D9D2C4] text-[#161616] focus:border-[var(--pm-accent)] rounded-full',
+  title: 'font-bold tracking-[-0.03em]', dock: 'bg-[#FAF8F4]/95 backdrop-blur border-[#E8E4DC]',
+}
+
+/* Four soft pastel card palettes cycled per product — the original
+   snippet used light blue, light cyan and peach; we add sage and a
+   warmer butter to round out the rotation while preserving the
+   pastel DNA. */
+const VERT_PALETTES = [
+  { bg: '#E3F8FF', bg2: '#c7ecf7', dark: '#0b3a4a' },   /* ice blue */
+  { bg: '#DCFAFB', bg2: '#b9f0f2', dark: '#0a4b4d' },   /* pale cyan */
+  { bg: '#FFE8DF', bg2: '#ffcdb9', dark: '#7a2c18' },   /* warm peach */
+  { bg: '#E7F0DE', bg2: '#c9dbb3', dark: '#334d1f' },   /* sage */
+  { bg: '#FFF1CF', bg2: '#ffe09c', dark: '#6a4a0d' },   /* butter */
+  { bg: '#F0E3F7', bg2: '#ddc3ed', dark: '#4a2569' },   /* lilac */
+] as const
+
+function VertCard({ p, S, index }: any) {
+  const pct = discountPct(p)
+  const st = stockState(p)
+  const v = VERT_PALETTES[index % VERT_PALETTES.length]
+  const accent = S.c.accent || '#FF5151'
+  const tabLabel = (S.c.verticalLabel || 'SHOP').toUpperCase()
+  return (
+    <article className="vs-card group relative flex flex-col items-center" style={{ ['--vc-bg' as any]: v.bg, ['--vc-bg2' as any]: v.bg2, ['--vc-dark' as any]: v.dark, ['--vc-accent' as any]: accent }}>
+      {/* badges top-right */}
+      <div className="absolute top-5 right-5 z-20 flex flex-col items-end gap-1.5">
+        <button type="button" onClick={() => S.toggleWish(p.id)} aria-label="Save" aria-pressed={S.isWished(p.id)} className={`vs-icon grid h-10 w-10 place-items-center rounded-full transition ${S.isWished(p.id) ? 'text-[var(--vc-accent)]' : 'text-[var(--vc-dark)]'}`}><Ic.heart c="w-[18px] h-[18px]" fill={S.isWished(p.id)} /></button>
+        {pct > 0 && <span className="h-6 px-2 inline-flex items-center rounded-full text-[10px] font-bold" style={{ background: accent, color: '#fff' }}>−{pct}%</span>}
+        {S.isHot(p) && <span className="h-6 px-2 inline-flex items-center rounded-full bg-[var(--vc-dark)] text-[var(--vc-bg)] text-[10px] font-bold tracking-wider">HOT</span>}
+        {st === 'low' && <span className="h-6 px-2 inline-flex items-center rounded-full text-[10px] font-bold" style={{ background: accent, color: '#fff' }}>ONLY {p.stock} LEFT</span>}
+      </div>
+
+      {/* vertical dark tab that slides in from the left on hover */}
+      <h3 className="vs-name" aria-hidden="false"><span>{p.name}</span><span className="vs-name-kicker">{tabLabel}</span></h3>
+
+      {/* product image — rotates 30deg and shifts right on hover */}
+      <button type="button" onClick={() => S.openProduct(p)} aria-label={`View ${p.name}`} className="vs-img-wrap">
+        <Img src={p.images[0]} alt={p.name} className={`vs-img ${st === 'out' ? 'opacity-50 grayscale' : ''}`} />
+      </button>
+
+      {/* price + add button — shifts right with the image */}
+      <div className="vs-precis">
+        <div>
+          <PriceLine p={p} S={S} big="text-[1.05rem] font-bold text-[var(--vc-dark)]" strike="text-xs text-[var(--vc-accent)] line-through" />
+          {p.category && <div className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-[var(--vc-dark)]/60">{p.category}</div>}
+        </div>
+        {st === 'out'
+          ? <span className="vs-add vs-add--disabled">Sold out</span>
+          : <button type="button" onClick={() => S.quickAdd(p)} className="vs-add">Add +</button>}
+      </div>
+    </article>
+  )
+}
+
+function VertSlideTheme({ S }: { S: any }) {
+  const { c, filtered } = S
+  const brands = S.chips
+  const first = S.products[0]
+  const lines = splitLines(c.heroTitle)
+  const features = Array.isArray(c.features) ? c.features.slice(0, 4) : []
+  const initial = (c.headerLabel || 'V').charAt(0).toUpperCase()
+  return (
+    <div id="top" ref={S.rootRef} style={S.cssVars} className={`vs-root relative min-h-screen antialiased overflow-x-clip ${VERT_SKIN.root}`}>
+      <style>{PM_BASE_CSS + `
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
+.vs-root{font-family:'DM Sans',system-ui,-apple-system,sans-serif;background-color:#FAF8F4;background-image:radial-gradient(circle at 1px 1px,rgba(22,22,22,.045) 1px,transparent 0);background-size:26px 26px;color:#161616}
+
+/* ------- Vertical-slide product card (adapted from the snippet) ------- */
+.vs-card{
+  position:relative;
+  width:240px;
+  min-height:340px;
+  padding:2rem 1.5rem 1.5rem;
+  border-radius:1.25rem;
+  background:linear-gradient(160deg,var(--vc-bg2) 0%,var(--vc-bg) 45%,var(--vc-bg) 100%);
+  overflow:hidden;
+  transition:transform .5s cubic-bezier(.25,.8,.3,1), box-shadow .5s ease;
+  box-shadow:0 2px 6px rgba(22,22,22,.04), 0 22px 38px -28px rgba(22,22,22,.25);
+}
+.vs-card::before{
+  /* subtle top highlight for premium depth */
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);
+  pointer-events:none;
+}
+.vs-card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 4px 10px rgba(22,22,22,.05), 0 38px 60px -28px rgba(22,22,22,.35);
+}
+
+/* vertical dark tab with product name — slides in from -30% on hover */
+.vs-name{
+  position:absolute;top:0;left:-30%;
+  width:3.5rem;height:100%;
+  margin:0;
+  writing-mode:vertical-rl;
+  transform:rotate(180deg);
+  text-align:center;
+  background:#161616;
+  color:#fff;
+  font-weight:800;font-size:.78rem;letter-spacing:.12em;
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:1rem 0;
+  transition:left .5s cubic-bezier(.25,.8,.3,1);
+  z-index:12;
+  border-radius:1.25rem 0 0 1.25rem;
+}
+.vs-name-kicker{display:block;font-size:.58rem;font-weight:700;letter-spacing:.25em;color:var(--vc-accent);margin-top:.4rem}
+.vs-card:hover .vs-name{left:0}
+
+/* heart icon inherits card dark accent, recolors on hover */
+.vs-icon{background:rgba(255,255,255,.55);color:var(--vc-dark);transition:background .25s ease,color .25s ease,transform .25s ease}
+.vs-icon:hover{background:#fff;color:var(--vc-accent);transform:scale(1.08)}
+.vs-card:hover .vs-icon{box-shadow:0 6px 16px -8px rgba(22,22,22,.35)}
+
+/* product image — rotates 30deg and shifts right on hover */
+.vs-img-wrap{
+  position:relative;display:block;width:100%;
+  padding:3.5rem 0 2.5rem;
+  transition:margin .5s cubic-bezier(.25,.8,.3,1), transform .5s cubic-bezier(.25,.8,.3,1);
+  cursor:pointer;background:transparent;border:0;
+}
+.vs-img{
+  width:180px;max-width:100%;height:auto;margin:0 auto;display:block;
+  filter:drop-shadow(0 22px 28px rgba(22,22,22,.18));
+  transition:transform .55s cubic-bezier(.25,.8,.3,1);
+}
+.vs-card:hover .vs-img-wrap{margin-left:3.5rem;transform:translateY(-2px)}
+.vs-card:hover .vs-img{transform:rotate(30deg)}
+
+/* price + add — shift right on hover */
+.vs-precis{
+  width:100%;
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-top:auto;
+  transition:margin .5s cubic-bezier(.25,.8,.3,1), padding .5s ease;
+}
+.vs-card:hover .vs-precis{margin-left:3.5rem;padding:0 1rem}
+.vs-add{
+  display:inline-flex;align-items:center;gap:.2rem;
+  background:#161616;color:#fff;border:0;
+  border-radius:999px;padding:.65rem 1.1rem;
+  font-size:.78rem;font-weight:700;letter-spacing:.04em;
+  cursor:pointer;
+  transition:background .3s ease, color .3s ease, box-shadow .3s ease, transform .25s ease;
+}
+.vs-add:hover{background:var(--vc-accent);color:#fff;box-shadow:0 10px 22px -10px var(--vc-accent);transform:translateY(-1px)}
+.vs-add--disabled{background:#aaa !important;color:#fff !important;cursor:not-allowed;box-shadow:none !important;transform:none !important}
+
+@media (prefers-reduced-motion:reduce){
+  .vs-card,.vs-name,.vs-img-wrap,.vs-img,.vs-precis,.vs-add{transition-duration:.001ms !important}
+}
+/* page chrome */
+.vs-marquee{display:flex;animation:vsMarq 30s linear infinite}
+@keyframes vsMarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.vs-cta{display:inline-flex;align-items:center;gap:.5rem;background:#161616;color:#fff;font-weight:700;border-radius:999px;padding:14px 26px;letter-spacing:.02em;transition:background .25s ease,transform .25s ease,box-shadow .25s ease;border:0;cursor:pointer}
+.vs-cta:hover{background:var(--pm-accent);transform:translateY(-2px);box-shadow:0 18px 30px -14px var(--pm-accent)}
+.vs-filter{padding:.65rem 1.2rem;border-radius:999px;font-size:.82rem;font-weight:700;background:transparent;border:1px solid #D9D2C4;color:#161616;cursor:pointer;transition:all .25s ease}
+.vs-filter[data-active="true"]{background:#161616;color:#fff;border-color:#161616}
+.vs-filter:hover{border-color:#161616}
+`}</style>
+
+      {c.showAnnouncement && c.announcement && (
+        <div className="bg-[#161616] text-white h-9 flex items-center overflow-hidden text-[10.5px] font-bold tracking-[0.2em]">
+          <div className="vs-marquee whitespace-nowrap flex gap-10 pr-10">
+            {Array.from({ length: 8 }).map((_, k) => <span key={k} className="flex items-center gap-10">{c.announcement}<span style={{ color: c.accent || '#FF5151' }}>●</span></span>)}
+          </div>
+        </div>
+      )}
+
+      <header className="sticky top-0 z-30 bg-[#FAF8F4]/85 backdrop-blur-xl border-b border-[#E8E4DC]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 h-[72px] flex items-center justify-between gap-4">
+          <a href="#top" className="flex items-center gap-3 min-w-0">
+            {c.logoImage
+              ? <img src={c.logoImage} alt="" className="h-10 w-10 rounded-xl object-cover" />
+              : <span className="w-11 h-11 shrink-0 grid place-items-center rounded-xl bg-[#161616] text-white font-bold text-[18px] tracking-tight">{initial}</span>}
+            <span className="hidden sm:block font-bold text-[18px] tracking-tight">{c.headerLabel}</span>
+          </a>
+          <nav className="hidden md:flex items-center gap-7 text-[11px] font-bold uppercase tracking-[0.18em] text-[#161616]/70">
+            <a href="#pm-collection" className="hover:text-[var(--pm-accent)]">{c.collectionTitle}</a>
+            {features.length > 0 && <a href="#vs-features" className="hover:text-[var(--pm-accent)]">Why us</a>}
+          </nav>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => S.setSavedOnly(!S.savedOnly)} aria-label="Saved" aria-pressed={S.savedOnly} className={`relative w-10 h-10 grid place-items-center rounded-full border transition ${S.savedOnly ? 'border-[var(--pm-accent)] text-[var(--pm-accent)] bg-[var(--pm-accent)]/5' : 'border-[#D9D2C4] text-[#161616] hover:border-[var(--pm-accent)]'}`}><Ic.heart c="w-[18px] h-[18px]" fill={S.savedOnly} />{S.wish.length > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-[var(--pm-accent)] text-white text-[10px] font-bold">{S.wish.length}</span>}</button>
+            <button type="button" onClick={S.openCart} aria-label="Open bag" title="Open your bag" className="relative w-10 h-10 grid place-items-center rounded-full bg-[#161616] text-white transition hover:bg-[var(--pm-accent)]"><Ic.bag c="w-[18px] h-[18px]" />{S.cartCount > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-white text-[#161616] text-[10px] font-bold ring-2 ring-[#FAF8F4]">{S.cartCount}</span>}</button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-[1280px] mx-auto px-4 md:px-6 pt-12 md:pt-20 pb-24">
+        <section className="relative grid lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-6 items-center min-h-[560px]">
+          <div>
+            {c.editionLabel && <div className="inline-flex items-center gap-3 text-[10.5px] font-bold tracking-[0.28em] text-[var(--pm-accent)]"><span className="w-10 h-px bg-[var(--pm-accent)]" />{c.editionLabel}</div>}
+            <h1 className="mt-5 font-bold text-[clamp(44px,8vw,96px)] leading-[0.94] tracking-[-0.035em]" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', fontWeight: 500 }}>
+              {lines.map((l: string, i: number) => <span key={i} className={`block ${i === 1 ? 'not-italic font-bold text-[var(--pm-accent)]' : ''}`}>{l}</span>)}
+            </h1>
+            <p className="mt-5 max-w-[460px] text-[14px] leading-[1.7] text-[#161616]/65">{c.heroSubtitle}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button type="button" onClick={e => S.scrollTo(e, 'pm-collection')} className="vs-cta">{c.ctaText}<Ic.right c="w-4 h-4" /></button>
+              {c.secondaryCta && <button type="button" onClick={S.openCart} className="h-[50px] px-6 rounded-full border border-[#161616] text-[#161616] text-[13px] font-bold hover:bg-[#161616] hover:text-white transition">{c.secondaryCta}</button>}
+            </div>
+            {features.length > 0 && (
+              <div id="vs-features" className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-[680px]">
+                {features.map((f: any, i: number) => (
+                  <div key={i} className="border-l-2 border-[var(--pm-accent)] pl-3">
+                    <div className="text-[13px] font-bold">{f.title}</div>
+                    <div className="text-[11px] text-[#161616]/55 mt-0.5 leading-snug">{f.desc}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          {first && (
+            <div className="relative flex justify-center lg:justify-end py-10 lg:py-0">
+              <div className="absolute -inset-12 rounded-full bg-[radial-gradient(circle,rgba(255,81,81,0.12),transparent_60%)] blur-2xl" aria-hidden />
+              <div className="relative scale-[0.75] md:scale-[0.92] pointer-events-none my-[-30px]"><VertCard p={first} S={S} index={0} /></div>
+              {c.featuredLabel && <span className="absolute top-3 left-1/2 -translate-x-1/2 lg:left-auto lg:right-0 h-7 px-3 inline-flex items-center rounded-full bg-[#161616] text-white text-[10px] font-bold tracking-widest">{c.featuredLabel}</span>}
+            </div>
+          )}
+        </section>
+
+        {brands.length > 0 && (
+          <section className="mt-14">
+            <div className="flex gap-2 overflow-x-auto pm-sb pb-1" role="group" aria-label="Filter products">
+              {brands.map((b: string) => {
+                const on = S.active === b
+                return (<button type="button" key={b} onClick={() => S.setActive(b)} aria-pressed={on} data-active={on} className="vs-filter shrink-0">{b}</button>)
+              })}
+              <button type="button" onClick={() => S.setSavedOnly(!S.savedOnly)} aria-pressed={S.savedOnly} className="ml-auto shrink-0 px-3 py-2 text-[11px] font-bold text-[#161616]/60 hover:text-[var(--pm-accent)]">{S.savedOnly ? 'Saved only ×' : '♡ Saved'}</button>
+            </div>
+          </section>
+        )}
+
+        {c.showSearch && <div className="mt-7 max-w-md">
+          <SearchBox S={S} id="vert-search" inputClass={`h-12 px-5 ${VERT_SKIN.input}`} icon="w-[18px] h-[18px]" />
+        </div>}
+
+        <section id="pm-collection" className="mt-14">
+          <div className="flex items-end justify-between flex-wrap gap-3">
+            <div>
+              <div className="text-[11px] font-bold tracking-[0.24em] text-[var(--pm-accent)]">{c.collectionSubtitle}</div>
+              <h2 className="mt-1 font-bold text-[clamp(36px,5vw,60px)] leading-none tracking-[-0.035em]" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', fontWeight: 500 }}>{c.collectionTitle}</h2>
+            </div>
+            <div className="flex items-center gap-4 text-[12px] text-[#161616]/55 font-bold">
+              <span>{filtered.length} pieces</span>
+              {c.showSort && <SortSelect S={S} className="h-10 px-4 rounded-full bg-white border border-[#D9D2C4] text-[#161616] text-[12px] font-bold" />}
+            </div>
+          </div>
+
+          <div className="mt-12 grid gap-x-8 gap-y-12 sm:gap-x-10 sm:gap-y-16 grid-cols-[repeat(auto-fit,minmax(240px,260px))] justify-center">
+            {filtered.map((p: any, i: number) => <VertCard key={p.id} p={p} S={S} index={i} />)}
+          </div>
+
+          {filtered.length === 0 && (
+            <div className="mt-12 rounded-[20px] border border-[#E8E4DC] bg-white py-14 text-center">
+              <div className="text-[22px] font-bold">Nothing matches these filters yet</div>
+              <button type="button" onClick={() => { S.setQuery(''); S.setActive('All'); S.setSavedOnly(false) }} className="mt-5 vs-cta">Reset filters</button>
+            </div>
+          )}
+        </section>
+
+        <footer className="mt-20 pt-10 border-t border-[#E8E4DC]">
+          <div className="grid md:grid-cols-[1.4fr_1fr] gap-8 items-end">
+            <div>
+              <div className="font-bold text-[22px] tracking-tight">{c.headerLabel}</div>
+              <p className="mt-3 max-w-[480px] text-[13px] text-[#161616]/55 leading-[1.7]">{c.footerAbout}</p>
+            </div>
+            <div className="text-[12px] text-[#161616]/55 space-y-1 md:text-right">
+              {c.instagram && <div>IG <span className="text-[var(--pm-accent)] font-bold">{c.instagram}</span></div>}
+              {c.address && <div>{c.address}</div>}
+              <div>© {S.profile?.business_name || c.headerLabel}</div>
+            </div>
+          </div>
+        </footer>
+      </main>
+
+      <Overlays S={S} skin={VERT_SKIN} layout="sheet" />
+    </div>
+  )
+}
+
+/* ---------- AeroDriftTheme (full 12-colourway sneaker picker per spec) ---------- */
+const AERO_SKIN: Skin = {
+  root: 'bg-[#EC8961] text-[#2A1A14]',
+  panel: 'bg-[#FFFDF8] text-[#2A1A14] rounded-[28px] shadow-[0_40px_80px_-30px_rgba(120,40,14,0.45)]',
+  drawer: 'bg-[#FFFDF8] text-[#2A1A14] border-l border-[#78280E]/15',
+  scrim: 'bg-[#2A1A14]/55 backdrop-blur-sm',
+  muted: 'text-[#5A3426]/85', line: 'border-[#78280E]/15', soft: 'bg-[#FBCDAA]/35',
+  chip: 'border border-white/50 bg-white/40 text-[#2A1A14] hover:bg-white', chipOn: 'bg-[#3A1D0E] text-[#FCE4D4] border-[#3A1D0E]', chipR: 'rounded-full',
+  btn: 'bg-[#3A1D0E] text-[#F6A35C] rounded-full font-extrabold hover:bg-[#2A1A14]', btnAlt: 'bg-white/85 text-[#3A1D0E] rounded-full font-bold hover:bg-white',
+  input: 'bg-white/80 border border-white/50 rounded-full text-[#2A1A14] focus:border-[#3A1D0E]',
+  title: 'font-black tracking-[-0.05em]', dock: 'bg-[#FFFDF8]/95 backdrop-blur border-[#78280E]/15',
+}
+
+/* Higgsfield image proxy helper */
+const hf = (url: string, w: number) => `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(url)}&w=${w}&q=85`
+
+type BBox = [number, number, number, number]
+interface ShoeDef { id: number; colourway: string; model: string; isNew: boolean; src: string; w: number; h: number; sheet?: boolean; bbox: BBox; price?: any; images?: string[]; image_url?: string; category?: string; stock?: number; sizes?: string[]; colors?: string[]; name?: string; [k:string]: any }
+interface ThemeDef { bgA:string;bgB:string;bgDeep:string;glow:string;ink:string;sub:string;esp:string;gold:string;burnt:string;tip:string;pale:string;sh:string;disc:string;keyInk:string;hexS:string }
+
+const EMBER_THEME: ThemeDef = { bgA:'#EC8961',bgB:'#FBCDAA',bgDeep:'#CD5C34',glow:'#FFE2C8',ink:'#2A1A14',sub:'#5A3426',esp:'#3A1D0E',gold:'#F6A35C',burnt:'#C2461A',tip:'#FF8A3C',pale:'#FCE4D4',sh:'#78280E',disc:'#F4E9E2',keyInk:'#2A1A14',hexS:'#3A1D0E' }
+
+const THEMES: ThemeDef[] = [
+  { bgA:'#9AA8BD',bgB:'#E2E8F1',bgDeep:'#6F7F99',glow:'#F2F6FB',ink:'#1E2A44',sub:'#3E4E6A',esp:'#1E2A44',gold:'#A9C3E6',burnt:'#5E7690',tip:'#7FA6D6',pale:'#EEF2F8',sh:'#1E2A44',disc:'#EAF0F7',keyInk:'#1E2A44',hexS:'#1E2A44' }, // 01 Glacier
+  { bgA:'#7DB4D6',bgB:'#DDEFF8',bgDeep:'#4C8DB8',glow:'#F0FAFF',ink:'#12304A',sub:'#2D5470',esp:'#12304A',gold:'#6FE0DE',burnt:'#1E6E74',tip:'#3CC1C0',pale:'#EAF6FC',sh:'#12304A',disc:'#E6F4FA',keyInk:'#12304A',hexS:'#12304A' }, // 02 Aqua
+  { bgA:'#BFAF78',bgB:'#EFE6C6',bgDeep:'#9A8A50',glow:'#FBF6E2',ink:'#33300F',sub:'#57532A',esp:'#33300F',gold:'#D9D08A',burnt:'#5F6A2E',tip:'#A3B04E',pale:'#F8F3DE',sh:'#3D3510',disc:'#F3EEDB',keyInk:'#33300F',hexS:'#33300F' }, // 03 Olive
+  { bgA:'#2B2D2A',bgB:'#4A4D47',bgDeep:'#1A1B19',glow:'#5E625A',ink:'#F1F0E6',sub:'#B9BBAE',esp:'#1E1E1E',gold:'#C8F04A',burnt:'#C8F04A',tip:'#C8F04A',pale:'#E4F5A8',sh:'#000000',disc:'#ECEDE6',keyInk:'#1E1E1E',hexS:'#C8F04A' }, // 04 Volt
+  { bgA:'#D2A47A',bgB:'#F4DEC4',bgDeep:'#B07E52',glow:'#FFF0DE',ink:'#3B2416',sub:'#6A4630',esp:'#3B2416',gold:'#E8BE8C',burnt:'#7A4A2A',tip:'#C98A55',pale:'#FBEBDA',sh:'#5A3418',disc:'#F6ECE2',keyInk:'#3B2416',hexS:'#3B2416' }, // 05 Sandstone
+  EMBER_THEME, // 06 Ember
+  { bgA:'#E9705F',bgB:'#FCCBC0',bgDeep:'#C94A3C',glow:'#FFE4DC',ink:'#4A1410',sub:'#7A2C24',esp:'#4A1410',gold:'#FF9C88',burnt:'#B8322A',tip:'#FF6F5B',pale:'#FDE3DC',sh:'#7A1E14',disc:'#FAEAE6',keyInk:'#4A1410',hexS:'#4A1410' }, // 07 Coral
+  { bgA:'#E99CB1',bgB:'#FBDDE6',bgDeep:'#CC6F8A',glow:'#FFF0F4',ink:'#4A1626',sub:'#7A3A4E',esp:'#4A1626',gold:'#F7A9BE',burnt:'#D0607A',tip:'#E57D98',pale:'#FDEAF0',sh:'#6E2238',disc:'#FBEFF3',keyInk:'#4A1626',hexS:'#4A1626' }, // 08 Rose
+  { bgA:'#B5586B',bgB:'#EDB5C0',bgDeep:'#8E3446',glow:'#F8DDE3',ink:'#3A0E18',sub:'#5E2232',esp:'#3A0E18',gold:'#F3C3C8',burnt:'#6E1F2E',tip:'#D9707F',pale:'#F6DCE1',sh:'#4A0E1C',disc:'#F6E8EB',keyInk:'#3A0E18',hexS:'#3A0E18' }, // 09 Burgundy
+  { bgA:'#AA97DD',bgB:'#E8DFF8',bgDeep:'#8670C4',glow:'#F6F1FF',ink:'#2A1E52',sub:'#4C3E7A',esp:'#2A1E52',gold:'#C9B8F2',burnt:'#6A4FB8',tip:'#9A80E0',pale:'#F1ECFC',sh:'#2A1E52',disc:'#F1ECFA',keyInk:'#2A1E52',hexS:'#2A1E52' }, // 10 Lavender
+  { bgA:'#22305E',bgB:'#3E5191',bgDeep:'#141D3E',glow:'#5468A8',ink:'#F4EFE2',sub:'#B9C0D8',esp:'#1D2C5A',gold:'#F4C430',burnt:'#F4C430',tip:'#F4C430',pale:'#F4D35E',sh:'#05091A',disc:'#E9ECF4',keyInk:'#1D2C5A',hexS:'#F4C430' }, // 11 Navy
+  { bgA:'#A9A9A9',bgB:'#EFEFEF',bgDeep:'#858585',glow:'#FFFFFF',ink:'#151515',sub:'#444444',esp:'#151515',gold:'#E6E6E6',burnt:'#151515',tip:'#5A5A5A',pale:'#F4F4F4',sh:'#111111',disc:'#F2F2F2',keyInk:'#151515',hexS:'#151515' }, // 12 Panda
+]
+
+const U_GLACIER  = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261206_111544_6033edfa-72b6-4565-bea5-98af606a7577.png'
+const U_AQUAROSE = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261206_071531_25726926-dfbe-42fd-9a1b-4d359b7cbfd6.png'
+const U_VOLT     = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261206_064931_d6df0d15-119a-4b3c-92ab-fa3f5edaa476.png'
+const U_EMBER    = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261206_111544_6033edfa-72b6-4565-bea5-98af606a7577.png'
+
+const SHOES: ShoeDef[] = [
+  { id:1, colourway:'GLACIER',  model:'Polar Glide', isNew:false, src:U_GLACIER,  w:3504,h:2336,sheet:true, bbox:[0.3516,0.0582,0.6364,0.4401] },
+  { id:2, colourway:'AQUA',     model:'Wave Shift',  isNew:true,  src:U_AQUAROSE, w:3504,h:2336,sheet:true, bbox:[0.6815,0.5214,0.9823,0.9264] },
+  { id:3, colourway:'OLIVE',    model:'Moss Trail',  isNew:false, src:U_AQUAROSE, w:3504,h:2336,sheet:true, bbox:[0.3482,0.0539,0.6501,0.4572] },
+  { id:4, colourway:'VOLT',     model:'Volt Surge',  isNew:false, src:U_VOLT,     w:2048,h:1360,            bbox:[0.166,0.0824,0.832,0.9294] },
+  { id:5, colourway:'SANDSTONE',model:'Dune Pacer',  isNew:false, src:U_AQUAROSE, w:3504,h:2336,sheet:true, bbox:[0.016,0.0557,0.3168,0.4572] },
+  { id:6, colourway:'EMBER',    model:'Aero Drift',  isNew:false, src:U_EMBER,    w:3504,h:2336,sheet:true, bbox:[0.0297,0.0591,0.3162,0.4392] },
+  { id:7, colourway:'CORAL',    model:'Reef Dash',   isNew:true,  src:U_EMBER,    w:3504,h:2336,sheet:true, bbox:[0.0291,0.5248,0.3162,0.9084] },
+  { id:8, colourway:'ROSE',     model:'Bloom Rise',  isNew:true,  src:U_AQUAROSE, w:3504,h:2336,sheet:true, bbox:[0.3482,0.5214,0.6501,0.9255] },
+  { id:9, colourway:'BURGUNDY', model:'Ruby Pulse',  isNew:false, src:U_AQUAROSE, w:3504,h:2336,sheet:true, bbox:[0.6809,0.0539,0.9823,0.4572] },
+  { id:10,colourway:'LAVENDER', model:'Lilac Float', isNew:false, src:U_EMBER,    w:3504,h:2336,sheet:true, bbox:[0.6747,0.0591,0.9623,0.4401] },
+  { id:11,colourway:'NAVY',     model:'Dusk Racer',  isNew:false, src:U_EMBER,    w:3504,h:2336,sheet:true, bbox:[0.3527,0.524,0.6364,0.9092] },
+  { id:12,colourway:'PANDA',    model:'Mono Flux',   isNew:true,  src:U_AQUAROSE, w:3504,h:2336,sheet:true, bbox:[0.016,0.5231,0.3168,0.9264] },
+]
+
+/* Compute shared "contain" box aspect: largest (bw·w)/(bh·h) of all shoes */
+const SHOE_ARS = SHOES.map(s => { const bw = s.bbox[2]-s.bbox[0], bh = s.bbox[3]-s.bbox[1]; return bw*s.w/(bh*s.h) })
+const BOX_AR = Math.max(...SHOE_ARS)
+
+const HEX_PATH = 'M50 5 L93 30 L93 82 L50 107 L7 82 L7 30 Z'
+
+const AERO_CSS = `
+@font-face{font-family:'SG';src:url('https://fonts.gstatic.com/s/schibstedgrotesk/v7/Jqz55SSPQuCQF3t8uOwiUL-taUTtap9Gayo.woff2') format('woff2');font-weight:400 900;font-display:block;font-style:normal}
+html.aero-lock,html.aero-lock body{overflow:hidden;height:100%;overscroll-behavior:none}
+.pm-aero{font-family:'SG',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.pm-aero .stage{position:fixed;inset:0;overflow:hidden}
+.pm-aero .stage{background:radial-gradient(60% 38% at 50% 0%,color-mix(in srgb,var(--bgDeep) 28%,transparent),color-mix(in srgb,var(--bgDeep) 0%,transparent) 70%),radial-gradient(75% 22% at 50% 60%,color-mix(in srgb,var(--glow) 55%,transparent),color-mix(in srgb,var(--glow) 0%,transparent) 75%),linear-gradient(180deg,var(--bgA) 0%,color-mix(in oklab,var(--bgA) 88%,var(--bgB)) 22%,color-mix(in oklab,var(--bgA) 60%,var(--bgB)) 40%,color-mix(in oklab,var(--bgA) 18%,var(--bgB)) 52%,var(--bgB) 58%,color-mix(in oklab,var(--bgA) 35%,var(--bgB)) 68%,color-mix(in oklab,var(--bgA) 75%,var(--bgB)) 82%,color-mix(in oklab,var(--bgA) 92%,var(--bgDeep)) 100%)}
+${(['bgA','bgB','bgDeep','glow','ink','sub','esp','gold','burnt','tip','pale','sh','disc','keyInk','hexS'] as const).map(k=>`@property --${k}{syntax:'<color>';inherits:true;initial-value:${EMBER_THEME[k as keyof ThemeDef]}}`).join('\n')}
+.pm-aero{--tdur:1.1s;--tease:cubic-bezier(.45,0,.25,1);transition:--bgA var(--tdur) var(--tease),--bgB var(--tdur) var(--tease),--bgDeep var(--tdur) var(--tease),--glow var(--tdur) var(--tease),--ink var(--tdur) var(--tease),--sub var(--tdur) var(--tease),--esp var(--tdur) var(--tease),--gold var(--tdur) var(--tease),--burnt var(--tdur) var(--tease),--tip var(--tdur) var(--tease),--pale var(--tdur) var(--tease),--sh var(--tdur) var(--tease),--disc var(--tdur) var(--tease),--keyInk var(--tdur) var(--tease),--hexS var(--tdur) var(--tease);color:var(--ink)}
+.pm-aero.notr *{transition:none!important}
+.pm-aero .au{--u:min(calc(100vw/1440),calc(100vh/900))}
+.pm-aero .c{position:absolute;left:calc(50% + (var(--x) - 720)*var(--u));top:calc(50% + (var(--y) - 450)*var(--u))}
+.pm-aero .tl{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u))}
+.pm-aero .tr{position:absolute;right:calc((1440 - var(--x))*var(--u));top:calc(var(--y)*var(--u))}
+.pm-aero .bl{position:absolute;left:calc(var(--x)*var(--u));bottom:calc((900 - var(--y))*var(--u))}
+.pm-aero .br{position:absolute;right:calc((1440 - var(--x))*var(--u));bottom:calc((900 - var(--y))*var(--u))}
+.pm-aero .bc{position:absolute;left:calc(50% + (var(--x) - 720)*var(--u));bottom:calc((900 - var(--y))*var(--u))}
+.pm-aero .hero{position:absolute;left:calc(50% + (var(--x) - 720)*var(--u));top:calc(50% + (var(--y) - 450)*var(--u));width:calc(820*var(--u));height:calc(540*var(--u));transform:translate(-50%,-50%);z-index:2;pointer-events:none}
+.pm-aero .hero>*{position:absolute}
+.pm-aero .giant{left:var(--gx,50%);top:var(--gy,12%);transform:translate(-50%,-50%);font-weight:900;font-size:calc(175*var(--u)*var(--gk,1));letter-spacing:-.05em;line-height:1;color:#fff;white-space:nowrap;display:flex;z-index:1;pointer-events:none;--gx:50%;--gy:12%}
+.pm-aero .shadow{left:50%;top:86%;width:calc(430*var(--u));height:calc(34*var(--u));transform:translate(-50%,-50%);z-index:1;margin:0!important;bottom:auto!important;right:auto!important}
+.pm-aero .shoeWrap{--sw:calc(452*var(--u));--box-ar:${BOX_AR};left:50%;top:48%;width:var(--sw);height:calc(var(--sw) / var(--box-ar));transform:translate(-50%,-50%);z-index:2;margin:0!important;bottom:auto!important;right:auto!important}
+.pm-aero .giant .w{display:inline-flex;overflow:hidden;padding:0 .02em .06em;margin-bottom:-.06em}
+.pm-aero .giant .sp{width:1.1em;flex:none}
+.pm-aero .giant .ch{display:inline-block;will-change:transform}
+.pm-aero .shoeWrap{perspective:calc(1400*var(--u))}
+.pm-aero .shoeFloat{position:absolute;inset:0;transform-style:preserve-3d}
+.pm-aero .shoe{position:absolute;inset:0;will-change:transform,opacity}
+.pm-aero .shoe .fit{position:absolute;inset:0;overflow:hidden}
+.pm-aero .shoe .fit img{position:absolute;display:block;pointer-events:none;user-select:none}
+.pm-aero .shadow{border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--sh) 34%,transparent),color-mix(in srgb,var(--sh) 12%,transparent) 60%,transparent);filter:blur(calc(3*var(--u)));will-change:transform,opacity}
+.pm-aero .hex{position:relative;display:inline-grid;place-items:center;flex:none;color:var(--keyInk)}
+.pm-aero .hex>svg.hx{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 calc(2.5*var(--u)) 0 color-mix(in srgb,var(--tip) 55%,transparent))}
+.pm-aero .hex>*:not(svg.hx){position:relative}
+.pm-aero .hex .ico{width:42%;height:42%;color:var(--keyInk)}
+.pm-aero .acct{--x:55;--y:24;display:flex;align-items:center;gap:calc(16*var(--u));z-index:3}
+.pm-aero .acct .hex{width:calc(70*var(--u));height:calc(78*var(--u))}
+.pm-aero .acct .hex .av{position:relative;width:62%;margin-top:calc(2*var(--u))}
+.pm-aero .av .fit{position:relative;width:100%;overflow:hidden;border-radius:50%}
+.pm-aero .av .fit.pad{padding-top:100%}
+.pm-aero .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pm-aero .acct .lbl{font-size:calc(16.5*var(--u));font-weight:600;line-height:1.1;letter-spacing:-.01em}
+.pm-aero .acct .num{font-size:calc(23*var(--u));font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.pm-aero .gold{margin-left:calc(16*var(--u));align-self:flex-start;margin-top:calc(16*var(--u));background:var(--esp);color:var(--gold);font-weight:800;font-size:calc(14.5*var(--u));letter-spacing:.02em;padding:calc(5*var(--u)) calc(13*var(--u));border-radius:calc(9*var(--u));box-shadow:0 calc(2.5*var(--u)) 0 color-mix(in srgb,var(--tip) 60%,transparent)}
+.pm-aero .prod{--x:1388;--y:26;display:flex;flex-direction:column;align-items:flex-end;z-index:3}
+.pm-aero .cat{font-size:calc(38*var(--u));font-weight:900;letter-spacing:-.005em;color:var(--pale);line-height:1}
+.pm-aero .plist{margin-top:calc(26*var(--u));display:flex;flex-direction:column;gap:0;width:calc(260*var(--u))}
+.pm-aero .row{display:flex;align-items:center;gap:calc(14*var(--u));overflow:hidden}
+.pm-aero .row.f{padding-left:calc(42*var(--u))}
+.pm-aero .row .hex{width:calc(58*var(--u));height:calc(64*var(--u));flex:none}
+.pm-aero .row.head .hex{width:calc(64*var(--u));height:calc(71*var(--u))}
+.pm-aero .row.head .hex b{font-size:calc(19*var(--u));font-weight:800;font-variant-numeric:tabular-nums}
+.pm-aero .row .t{font-size:calc(17.5*var(--u));font-weight:700;letter-spacing:-.01em;line-height:1.15;white-space:nowrap}
+.pm-aero .row.head .t{font-size:calc(25*var(--u));font-weight:700}
+.pm-aero .row .s{font-size:calc(12*var(--u));font-weight:600;letter-spacing:.16em;color:var(--sub);margin-top:calc(3*var(--u));white-space:nowrap;text-transform:uppercase}
+.pm-aero .mslide{display:inline-block}
+.pm-aero .sel{--x:720;--y:604;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(26*var(--u));z-index:3}
+.pm-aero .arrow{width:calc(38*var(--u));height:calc(38*var(--u));border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 calc(4*var(--u)) calc(14*var(--u)) color-mix(in srgb,var(--sh) 16%,transparent);transition:transform .35s cubic-bezier(.34,1.56,.64,1);border:0;cursor:pointer;color:var(--keyInk);padding:0}
+.pm-aero .arrow:hover{transform:scale(1.1)}
+.pm-aero .arrow svg{width:42%;height:42%}
+.pm-aero .rail{--vis:7;--tw:calc(82*var(--u));--tg:calc(22*var(--u));width:calc(var(--vis)*var(--tw) + (var(--vis)-1)*var(--tg) + 2*var(--rp));--rp:calc(18*var(--u));padding:calc(64*var(--u)) var(--rp) calc(52*var(--u));margin:calc(-64*var(--u)) 0 calc(-52*var(--u));overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--rp),#000 calc(100% - var(--rp)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--rp),#000 calc(100% - var(--rp)),transparent 100%)}
+.pm-aero .track{position:relative;display:flex;gap:var(--tg);width:max-content;transition:transform .9s cubic-bezier(.22,1,.36,1);will-change:transform}
+.pm-aero .pill{position:absolute;left:0;top:50%;width:calc(82*var(--u));height:calc(126*var(--u));margin-top:calc(-71*var(--u));border-radius:calc(41*var(--u));background:#fff;box-shadow:0 calc(8*var(--u)) calc(22*var(--u)) color-mix(in srgb,var(--sh) 18%,transparent);will-change:transform;clip-path:inset(0 round 999px)}
+.pm-aero .pill .glyph{position:absolute;left:50%;bottom:calc(16*var(--u));width:calc(30*var(--u));height:calc(30*var(--u));transform:translateX(-50%);border-radius:50%;background:var(--esp);display:grid;place-items:center}
+.pm-aero .pill .glyph i{width:calc(12*var(--u));height:calc(12*var(--u));border-radius:50%;border:calc(3.4*var(--u)) solid var(--gold);display:block}
+.pm-aero .pill .lab{position:absolute;left:50%;top:calc(100% + 7*var(--u));transform:translateX(-50%);font-weight:700;font-size:calc(18*var(--u));letter-spacing:-.01em;white-space:nowrap}
+.pm-aero .th{position:relative;width:calc(82*var(--u));height:calc(82*var(--u));border-radius:50%;flex:none;transition:transform .7s cubic-bezier(.22,1,.36,1);background:transparent;border:0;padding:0;cursor:pointer}
+.pm-aero .th .disc{position:absolute;inset:0;border-radius:50%;background:var(--disc);border:calc(5*var(--u)) solid #fff;box-shadow:0 calc(6*var(--u)) calc(16*var(--u)) color-mix(in srgb,var(--sh) 16%,transparent);overflow:hidden;transition:transform .45s cubic-bezier(.34,1.56,.64,1),background-color .5s,box-shadow .5s}
+.pm-aero .th:hover .disc{transform:scale(1.07)}
+.pm-aero .th .mini{position:absolute;left:50%;top:50%;width:84%;transform:translate(-50%,-50%)}
+.pm-aero .th .mini .fit{position:relative;width:100%;overflow:hidden}
+.pm-aero .th .mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pm-aero .th.on{transform:translateY(calc(-31*var(--u)))}
+.pm-aero .th.on .disc{border-color:#fff;background:var(--disc);box-shadow:none;transform:scale(.88)}
+.pm-aero .th .dot{position:absolute;left:50%;top:calc(-15*var(--u));width:calc(9*var(--u));height:calc(9*var(--u));margin-left:calc(-4.5*var(--u));border-radius:50%;background:var(--burnt);box-shadow:0 0 0 calc(3*var(--u)) rgba(255,255,255,.75);transition:opacity .3s}
+.pm-aero .th.on .dot{opacity:0}
+.pm-aero .desc{--x:56;--y:750;font-size:calc(16.5*var(--u));line-height:1.36;letter-spacing:-.005em;max-width:calc(360*var(--u))}
+.pm-aero .act{display:flex;align-items:center;gap:calc(12*var(--u));font-weight:600;font-size:calc(17*var(--u));letter-spacing:-.01em;white-space:nowrap;background:transparent;border:0;cursor:pointer;color:inherit;padding:0}
+.pm-aero .key{width:calc(36*var(--u));height:calc(36*var(--u));border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:calc(18*var(--u));color:var(--keyInk);box-shadow:0 calc(3*var(--u)) calc(10*var(--u)) color-mix(in srgb,var(--sh) 14%,transparent);flex:none;transition:transform .35s cubic-bezier(.34,1.56,.64,1);position:relative}
+.pm-aero .act:hover .key{transform:scale(1.1)}
+.pm-aero .a-size{--x:56;--y:832}
+.pm-aero .a-wish{--x:1022;--y:832}
+.pm-aero .a-bag{--x:1388;--y:832}
+.pm-aero .a-bag .key{background:var(--esp);color:var(--gold)}
+.pm-aero .badge{position:absolute;right:calc(-6*var(--u));top:calc(-6*var(--u));min-width:calc(18*var(--u));height:calc(18*var(--u));border-radius:calc(9*var(--u));background:var(--burnt);color:#fff;font-size:calc(11*var(--u));font-weight:800;display:grid;place-items:center;padding:0 calc(4*var(--u));transform:scale(0)}
+.pm-aero .ship{--x:513;--y:836;display:flex;align-items:center}
+.pm-aero .cube{width:calc(46*var(--u));height:calc(48*var(--u));margin-right:calc(12*var(--u));flex:none;position:relative}
+.pm-aero .cube .nub{position:absolute;top:calc(6*var(--u));right:calc(-6*var(--u));width:calc(6*var(--u));height:calc(6*var(--u));background:#fff;border-radius:0 calc(6*var(--u)) 0 0}
+.pm-aero .bar{position:relative;width:calc(228*var(--u));height:calc(38*var(--u));border-radius:calc(19*var(--u));background:#fff;padding:calc(3*var(--u));box-shadow:0 calc(3*var(--u)) calc(10*var(--u)) color-mix(in srgb,var(--sh) 12%,transparent)}
+.pm-aero .bar .fill{position:relative;height:100%;width:var(--p,0%);border-radius:calc(16*var(--u));background:var(--esp);overflow:hidden;transition:width 1s cubic-bezier(.22,1,.36,1)}
+.pm-aero .bar .fill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:calc(18*var(--u));background:var(--tip);border-radius:0 calc(16*var(--u)) calc(16*var(--u)) 0}
+.pm-aero .bar .amt{position:absolute;right:calc(44*var(--u));top:50%;transform:translateY(-50%);color:#fff;font-weight:800;font-size:calc(17*var(--u));letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pm-aero .bar .amt em{font-style:normal;color:var(--tip)}
+.pm-aero .free{display:flex;align-items:center;gap:calc(8*var(--u));margin-left:calc(16*var(--u));font-weight:600;font-size:calc(16*var(--u));white-space:nowrap;flex:none}
+.pm-aero .free svg{width:calc(22*var(--u));height:calc(22*var(--u))}
+.pm-aero .flyer{position:fixed;left:0;top:0;pointer-events:none;z-index:50}
+.pm-aero .flyer .fit{position:absolute;inset:0;overflow:hidden}
+.pm-aero .flyer img{position:absolute;display:block}
+.pm-aero .below{display:none;position:relative;z-index:4;background:var(--pale);color:var(--ink)}
+.pm-aero.pre .giant .ch{transform:translateY(105%)}
+.pm-aero.pre .shoe,.pm-aero.pre .shadow,.pm-aero.pre .acct,.pm-aero.pre .prod,.pm-aero.pre .desc,.pm-aero.pre .ship,.pm-aero.pre .act,.pm-aero.pre .arrow,.pm-aero.pre .th,.pm-aero.pre .pill{opacity:0}
+.pm-aero.pre .arrow,.pm-aero.pre .th{transform:scale(.55)}
+.pm-aero.pre .pill{clip-path:inset(60% 0 0 0 round 999px)}
+@media (max-width:820px),(max-aspect-ratio:1/1){
+  .pm-aero{overflow:visible}
+  .pm-aero .au{--u:min(calc(100vw/430),calc(100svh/860))!important}
+  .pm-aero .stage{position:relative!important;min-height:auto;height:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto calc(330*var(--u)) auto auto auto auto;padding:calc(20*var(--u)) calc(20*var(--u)) calc(26*var(--u));row-gap:calc(10*var(--u));align-content:start;overflow:visible}
+  .pm-aero .stage>*{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important}
+  .pm-aero .acts>.act{position:relative!important}
+  /* Hero box fills its grid row; children absolutely positioned inside it. */
+  .pm-aero .hero{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:100%!important;height:calc(330*var(--u))!important;transform:none!important}
+  .pm-aero .hero>*{position:absolute!important}
+  .pm-aero .giant{left:50%!important;top:44%!important;transform:translate(-50%,-50%)!important;font-size:calc(74*var(--u)*var(--gk,1))!important;--gy:44%}
+  .pm-aero .shoeWrap{left:50%!important;top:47%!important;transform:translate(-50%,-50%)!important;--sw:calc(330*var(--u));width:var(--sw)!important;height:calc(var(--sw)/var(--box-ar))!important}
+  .pm-aero .shadow{left:50%!important;top:90%!important;bottom:auto!important;right:auto!important;width:calc(300*var(--u))!important;transform:translate(-50%,-50%)!important}
+  .pm-aero .below{display:block}
+  html.aero-lock,html.aero-lock body{overflow:visible;height:auto}
+  .pm-aero .rail{--vis:5;--tw:calc(46*var(--u));--tg:calc(8*var(--u));--rp:calc(12*var(--u))}
+  .pm-aero .pill{width:calc(46*var(--u));height:calc(84*var(--u));margin-top:calc(-51*var(--u));border-radius:calc(23*var(--u))}
+  .pm-aero .pill .glyph{width:calc(20*var(--u));height:calc(20*var(--u));bottom:calc(10*var(--u))}
+  .pm-aero .pill .glyph i{width:calc(8*var(--u));height:calc(8*var(--u));border-width:calc(2.2*var(--u))}
+  .pm-aero .pill .lab{font-size:calc(13*var(--u));top:calc(100% + 4*var(--u))}
+  .pm-aero .th.on{transform:translateY(calc(-17*var(--u)))!important}
+  .pm-aero .bar{width:calc(200*var(--u))}
+  .pm-aero .acts{display:flex;justify-content:space-between;width:100%}
+}
+@media (prefers-reduced-motion:reduce){.pm-aero *{transition:none!important;animation:none!important}.pm-aero .shoe,.pm-aero .giant .ch,.pm-aero .shadow,.pm-aero .acct,.pm-aero .prod,.pm-aero .desc,.pm-aero .ship,.pm-aero .act,.pm-aero .arrow,.pm-aero .th,.pm-aero .pill{opacity:1!important;transform:none!important}.pm-aero .pill{clip-path:none!important}}
+`
+
+/* Build a cropped <img> for a shoe inside its bbox; used for hero, thumbs and avatar. */
+function FitCrop({ shoe, src: overrideSrc, style, className, widthHint = 1600 }: { shoe: ShoeDef; src?: string; style?: React.CSSProperties; className?: string; widthHint?: number }) {
+  const [x0,y0,x1,y1] = shoe.bbox, bw = x1-x0, bh = y1-y0
+  const ar = bw*shoe.w/(bh*shoe.h)
+  const url = overrideSrc || hf(shoe.src, widthHint)
+  const imgStyle: React.CSSProperties = {
+    width: `${100/bw}%`, height: `${100/bh}%`,
+    left: `${-x0/bw*100}%`, top: `${-y0/bh*100}%`,
+    objectFit: 'cover',
+  }
+  return (
+    <div className={`fit ${className||''}`} style={{ position:'absolute', inset:0, overflow:'hidden', ...style }}>
+      <img src={url} alt="" decoding="async" style={imgStyle} onError={(e) => { if (widthHint > 400) { (e.currentTarget as HTMLImageElement).src = hf(shoe.src, 600) } }} />
+    </div>
+  )
+}
+
+function AeroHex({ children, size = 58 }: { children: React.ReactNode; size?: number }) {
+  return (
+    <span className="hex" style={{ width: size, height: Math.round(size * 1.12) }}>
+      <svg className="hx" viewBox="0 0 100 112"><path d={HEX_PATH} fill="#fff" stroke="var(--hexS,#3A1D0E)" strokeWidth="8" strokeLinejoin="round" /></svg>
+      <span style={{ position:'relative', display:'grid', placeItems:'center', width:'100%', height:'100%' }}>{children}</span>
+    </span>
+  )
+}
+
+function AeroDriftTheme({ S }: { S: any }) {
+  const { c, products } = S
+  /* Use the real product catalog if available; otherwise fall back to the 12 spec colourways. */
+  const hasCatalogue = Array.isArray(products) && products.length >= 12
+  const catalogueShoes: ShoeDef[] = useMemo(() => {
+    if (!hasCatalogue) return SHOES
+    return (products as any[]).slice(0,12).map((p, i) => {
+      const img = p.images?.[0] || p.image_url || ''
+      // For catalogue products we have no bbox — treat as single contained image.
+      return { id:i+1, colourway: (p.category || 'RUNNING').toUpperCase(), model: p.name || 'Aero Drift', isNew: i<4, src: img, w: 1, h: 1, bbox:[0,0,1,1] } as ShoeDef
+    })
+  }, [products, hasCatalogue])
+  const catalogueThemes: ThemeDef[] = useMemo(() => {
+    if (!hasCatalogue) return THEMES
+    // Rotate through the 12 palettes for catalogue products.
+    return catalogueShoes.map((_, i) => THEMES[i % THEMES.length])
+  }, [catalogueShoes, hasCatalogue])
+  const ars = useMemo(() => catalogueShoes.map(s => { const bw = s.bbox[2]-s.bbox[0], bh = s.bbox[3]-s.bbox[1]; return bw*s.w/(bh*s.h) }), [catalogueShoes])
+  const boxAr = useMemo(() => Math.max(...ars), [ars])
+
+  const rootRef = useRef<HTMLDivElement>(null)
+  const railRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const pillRef = useRef<HTMLDivElement>(null)
+  const floatRef = useRef<HTMLDivElement>(null)
+  const shadowRef = useRef<HTMLDivElement>(null)
+  const shoeSlotsRef = useRef<(HTMLDivElement|null)[]>([])
+  const giantRef = useRef<HTMLDivElement>(null)
+  const nameRef = useRef<HTMLDivElement>(null)
+  const numRef = useRef<HTMLDivElement>(null)
+  const colRef = useRef<HTMLDivElement>(null)
+  const amtRef = useRef<HTMLSpanElement>(null)
+  const freeLabelRef = useRef<HTMLSpanElement>(null)
+  const badgeRef = useRef<HTMLSpanElement>(null)
+  const keyBRef = useRef<HTMLSpanElement>(null)
+  const fillRef = useRef<HTMLDivElement>(null)
+  const measurerRef = useRef<HTMLSpanElement>(null)
+  const cancelIntro = useRef(false)
+  const cancelSwap = useRef(0)
+  const lastStepAt = useRef(0)
+  const queuedDir = useRef<0|1|-1>(0)
+  const stepTimer = useRef<number | null>(null)
+  const wheelHist = useRef<{t:number; a:number}[]>([])
+  const wheelArmed = useRef(true)
+  const mxT = useRef(0), myT = useRef(0), mx = useRef(0), my = useRef(0)
+  const introDone = useRef(false)
+  const autoTimer = useRef<number|null>(null)
+  const rafId = useRef<number>(-1)
+  const busy = useRef(false)
+
+  const [idx, setIdx] = useState(5)           // start: #06 Ember
+  const [subtotal, setSubtotal] = useState<number>(0)
+  const [cartCount, setCartCount] = useState<number>(S.cartCount || 0)
+  const [small, setSmall] = useState(false)
+  const [dir, setDir] = useState<0|1|-1>(0)
+  const [animatingShoe, setAnimatingShoe] = useState<{i:number;d:1|-1}|null>(null)
+  const [gk, setGk] = useState(1)
+
+  const shoes = catalogueShoes, themes = catalogueThemes, refModel = 'Aero Drift'
+
+  const applyTheme = useCallback((i: number, instant = false) => {
+    const pal = themes[i % themes.length]
+    const el = rootRef.current; if (!el || !pal) return
+    if (instant) el.classList.add('notr')
+    Object.entries(pal).forEach(([k,v]) => el.style.setProperty(`--${k}`, v))
+    const meta = document.querySelector('meta[name=theme-color]') as HTMLMetaElement|null
+    if (meta) meta.content = pal.bgA
+    if (instant) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('notr')))
+  }, [themes])
+
+  const isMobile = () => window.matchMedia('(max-width:820px),(max-aspect-ratio:1/1)').matches
+
+  const computeU = useCallback(() => {
+    const el = rootRef.current; if (!el) return
+    const m = isMobile()
+    setSmall(m)
+    const u = m ? Math.min(window.innerWidth/430, window.innerHeight/860) : Math.min(window.innerWidth/1440, window.innerHeight/900)
+    el.style.setProperty('--au', `${Math.max(1,u)}px`)
+    el.querySelectorAll<HTMLElement>('.au').forEach(n => n.style.setProperty('--u', `${u}`))
+  }, [])
+
+  /* Place rail pill & track offset */
+  const placeRail = useCallback((i: number, animate = true) => {
+    const rail = railRef.current, track = trackRef.current, pill = pillRef.current
+    if (!rail || !track || !pill || shoes.length === 0) return
+    const thumbs = Array.from(track.querySelectorAll<HTMLElement>('.th'))
+    const t = thumbs[i]; if (!t) return
+    const cs = getComputedStyle(rail)
+    const view = rail.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+    const max = Math.max(0, track.scrollWidth - view)
+    const off = Math.min(max, Math.max(0, t.offsetLeft + t.offsetWidth/2 - view/2))
+    track.style.transition = animate ? 'transform .9s cubic-bezier(.22,1,.36,1)' : 'none'
+    track.style.transform = `translateX(${-off}px)`
+    const x = t.offsetLeft + t.offsetWidth/2 - pill.offsetWidth/2
+    if (animate) {
+      pill.animate({ transform: [`translateX(${pill.style.transform.replace(/[^0-9.-]/g,'') ? parseFloat(pill.style.transform.replace(/[^0-9.-]/g,'')) : x}px)`, `translateX(${x}px)`] }, { duration: 750, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' }).onfinish = () => { pill.style.transform = `translateX(${x}px)` }
+    } else {
+      pill.style.transform = `translateX(${x}px)`
+    }
+  }, [shoes.length])
+
+  /* Letter mask word-swap */
+  const splitLetters = (el: HTMLElement, words: string[]) => {
+    el.innerHTML = ''
+    words.forEach((w, wi) => {
+      if (wi > 0) { const sp = document.createElement('span'); sp.className = 'sp'; el.appendChild(sp) }
+      const wrap = document.createElement('span'); wrap.className = 'w'
+      for (const ch of w) {
+        const c = document.createElement('span'); c.className = 'ch'; c.textContent = ch
+        wrap.appendChild(c)
+      }
+      el.appendChild(wrap)
+    })
+    return Array.from(el.querySelectorAll<HTMLElement>('.ch'))
+  }
+
+  const setGiant = useCallback((name: string) => {
+    const giant = giantRef.current; if (!giant) return
+    splitLetters(giant, name.toUpperCase().split(/\s+/).filter(Boolean))
+    // Measure against refEm after layout.
+    requestAnimationFrame(() => {
+      const meas = measurerRef.current
+      if (meas) {
+        meas.style.fontSize = getComputedStyle(giant).fontSize
+        meas.textContent = refModel.toUpperCase()
+        const refW = meas.offsetWidth
+        meas.textContent = name.toUpperCase()
+        const curW = meas.offsetWidth
+        setGk(Math.min(1, refW / (curW || 1)))
+        meas.textContent = ''
+      }
+    })
+  }, [])
+
+  const slideText = useCallback((el: HTMLElement|null, text: string) => {
+    if (!el) return
+    el.animate([{ transform:'translateY(0)', opacity:1 }, { transform:'translateY(-100%)', opacity:0 }], { duration:260, easing:'cubic-bezier(.5,0,.75,0)', fill:'forwards' }).onfinish = () => {
+      el.textContent = text
+      el.animate([{ transform:'translateY(100%)', opacity:0 }, { transform:'translateY(0)', opacity:1 }], { duration:420, easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards' }).onfinish = () => { el.style.transform=''; el.style.opacity='' }
+    }
+  }, [])
+
+  const shoe = shoes[idx], theme = themes[idx % themes.length]
+
+  const stopAuto = useCallback(() => {
+    if (autoTimer.current) { clearInterval(autoTimer.current); autoTimer.current = null }
+  }, [])
+
+  const requestStep = useCallback((d: 1|-1) => {
+    const now = performance.now()
+    if (now - lastStepAt.current < 1200) { queuedDir.current = d; return }
+    lastStepAt.current = now
+    go(d)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idx])
+
+  const go = useCallback((d: 1|-1) => {
+    if (busy.current) { queuedDir.current = d; return }
+    const ni = idx + d
+    if (ni < 0 || ni >= shoes.length) { queuedDir.current = 0; return }
+    stopAuto()
+    busy.current = true
+    setDir(d)
+    setAnimatingShoe({ i: idx, d })
+    // 380 ms exit, then swap, then 820 ms entrance.
+    const token = ++cancelSwap.current
+    const oldSlot = shoeSlotsRef.current[idx], newSlot = shoeSlotsRef.current[ni]
+    if (oldSlot) {
+      const exit = oldSlot.animate(
+        [{ transform:`translateX(0) rotate(0deg)`, opacity:1 }, { transform:`translateX(${-d*34}%) rotate(${-d*7}deg)`, opacity:0 }],
+        { duration: 380, easing:'cubic-bezier(.45,0,.55,1)', fill:'forwards' }
+      )
+      exit.onfinish = () => {
+        if (token !== cancelSwap.current) return
+        // Swap theme + letters + text; then new shoe enters.
+        setIdx(ni)
+        applyTheme(ni, false)
+        if (shadowRef.current) shadowRef.current.animate([{ opacity:.35 }, { opacity:.35 }], { duration: 200, fill:'forwards' })
+        // Letter swap on giant.
+        const giant = giantRef.current
+        if (giant) {
+          const oldLetters = Array.from(giant.querySelectorAll<HTMLElement>('.ch'))
+          oldLetters.forEach((c, k) => c.animate([{ transform:'translateY(0)' }, { transform:'translateY(105%)' }], { duration:320, delay: k*16, easing:'cubic-bezier(.5,0,.75,0)', fill:'forwards' }))
+          setTimeout(() => {
+            if (token !== cancelSwap.current) return
+            const newName = shoes[ni]?.model || c.headerLabel
+            document.title = `${newName} — Sneakers`
+            setGiant(newName)
+            requestAnimationFrame(() => {
+              const newLetters = Array.from(giant.querySelectorAll<HTMLElement>('.ch'))
+              newLetters.forEach((c2, k) => { c2.style.transform='translateY(105%)'; c2.animate([{ transform:'translateY(105%)' }, { transform:'translateY(0)' }], { duration:820, delay: k*34, easing:'cubic-bezier(.16,1,.3,1)', fill:'forwards' }).onfinish = () => { c2.style.transform='' } })
+            })
+            slideText(nameRef.current, shoes[ni]?.model || '')
+            slideText(numRef.current, String(shoes[ni]?.id || (ni+1)).padStart(2,'0'))
+            slideText(colRef.current, `${'RUNNING'} · ${shoes[ni]?.colourway || ''}`)
+            if (shadowRef.current) shadowRef.current.animate([{ opacity:.35 }, { opacity:1 }], { duration:1100, fill:'forwards' }).onfinish = () => { shadowRef.current!.style.opacity='' }
+            if (newSlot) {
+              newSlot.style.opacity = '0'
+              newSlot.style.transform = `translateX(${d*34}%) rotate(${d*7}deg)`
+              const enter = newSlot.animate(
+                [{ transform:`translateX(${d*34}%) rotate(${d*7}deg)`, opacity:0 }, { transform:'translateX(0) rotate(0)', opacity:1 }],
+                { duration:820, easing:'cubic-bezier(.22,1,.36,1)', delay:0, fill:'forwards' }
+              )
+              enter.onfinish = () => {
+                if (token !== cancelSwap.current) return
+                newSlot.style.opacity=''; newSlot.style.transform=''
+                setAnimatingShoe(null); setDir(0); busy.current=false
+                placeRail(ni)
+                if (queuedDir.current) { const q = queuedDir.current; queuedDir.current = 0; requestStep(q as 1|-1) }
+              }
+            } else {
+              setAnimatingShoe(null); setDir(0); busy.current=false
+              placeRail(ni)
+              if (queuedDir.current) { const q = queuedDir.current; queuedDir.current = 0; requestStep(q as 1|-1) }
+            }
+          }, 320 + oldLetters.length*16 + 60)
+        }
+      }
+    }
+  }, [idx, shoes, applyTheme, setGiant, slideText, placeRail, stopAuto, requestStep, c.headerLabel])
+
+  /* Initial load */
+  useEffect(() => {
+    computeU()
+    applyTheme(5, true)
+    setGiant(shoes[5]?.model || c.headerLabel)
+    window.addEventListener('resize', computeU)
+    // Body scroll lock for desktop stage; mobile unlocks via media query in CSS.
+    const isSmall = () => window.matchMedia('(max-width:820px),(max-aspect-ratio:1/1)').matches
+    const refreshLock = () => document.documentElement.classList.toggle('aero-lock', !isSmall())
+    refreshLock()
+    window.addEventListener('resize', refreshLock)
+    return () => {
+      window.removeEventListener('resize', computeU)
+      window.removeEventListener('resize', refreshLock)
+      document.documentElement.classList.remove('aero-lock')
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  /* When index changes (direct jump from thumb click), keep rail in sync for instant jumps too. */
+  useEffect(() => {
+    if (!animatingShoe) placeRail(idx, false)
+  }, [idx, animatingShoe, placeRail])
+
+  /* Intro: play WAAPI after fonts + first image decode or a timeout */
+  useEffect(() => {
+    const el = rootRef.current; if (!el) return
+    el.classList.add('pre')
+    let started = false
+    const start = () => {
+      if (started) return; started = true
+      if (cancelIntro.current) return
+      // Instant theme already applied; remove pre to run WAAPI.
+      el.classList.remove('notr')
+      const letters = Array.from(el.querySelectorAll<HTMLElement>('.giant .ch'))
+      letters.forEach((c2, k) => c2.animate([{ transform:'translateY(105%)' }, { transform:'translateY(0)' }], { duration:1000, delay: 120 + k*45, easing:'cubic-bezier(.16,1,.3,1)', fill:'backwards' }))
+      const floatEl = floatRef.current
+      if (floatEl) floatEl.animate([
+        { opacity:0, transform:'translateY(-14%) scale(.94) rotate(-4deg)' },
+        { opacity:0, offset:.34 }, { opacity:1, offset:.35 },
+        { transform:'translateY(1.2%) scale(1.005) rotate(.4deg)', offset:.72 },
+        { opacity:1, transform:'translateY(0) scale(1) rotate(0)' },
+      ], { duration:1500, delay:380, easing:'cubic-bezier(.33,1,.68,1)', fill:'backwards' })
+      if (shadowRef.current) shadowRef.current.animate([{ opacity:0, transform:'translate(-50%,-50%) scale(.5,.6)' }, { opacity:1, transform:'translate(-50%,-50%) scale(1,1)' }], { duration:1300, delay:520, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' })
+      const fade = (sel: string, delay: number, delta = 0) => {
+        el.querySelectorAll<HTMLElement>(sel).forEach(n => n.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'translateY(0)' }], { duration:800, delay, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' }))
+        delta
+      }
+      fade('.acct', 650); fade('.cat', 720)
+      el.querySelectorAll<HTMLElement>('.row').forEach((r, k) => r.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'translateY(0)' }], { duration:800, delay:800 + k*90, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' }))
+      fade('.desc', 1000); fade('.ship', 1080)
+      el.querySelectorAll<HTMLElement>('.act').forEach((a, k) => a.animate([{ opacity:0, transform:'translateY(14px)' }, { opacity:1, transform:'translateY(0)' }], { duration:800, delay:1120 + k*70, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' }))
+      const pop = (nodes: NodeListOf<HTMLElement>, delay0: number) => nodes.forEach((n, k) => n.animate([{ opacity:0, transform:'scale(.55)' }, { opacity:1, transform:'scale(1)' }], { duration:700, delay: delay0 + k*55, easing:'cubic-bezier(.34,1.56,.64,1)', fill:'backwards' }))
+      pop(el.querySelectorAll<HTMLElement>('.arrow'), 760)
+      pop(el.querySelectorAll<HTMLElement>('.th'), 760)
+      const pill = pillRef.current
+      if (pill) pill.animate([{ clipPath:'inset(60% 0 0 0 round 999px)' }, { clipPath:'inset(0 round 999px)' }], { duration:700, delay:980, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards' })
+      setTimeout(() => {
+        if (cancelIntro.current) return
+        introDone.current = true
+        el.classList.remove('pre')
+        // Autoplay every 4200ms.
+        autoTimer.current = window.setInterval(() => {
+          if (busy.current) return
+          const next = (idx + 1) % shoes.length
+          go(next > idx ? 1 : -1)
+        }, 4200)
+        // rAF loop for pointer parallax + bob on hero children and info column.
+        let t0 = performance.now()
+        const tick = (t: number) => {
+          if (rafId.current === -1) return
+          const dt = (t - t0)/1000
+          mx.current += (mxT.current - mx.current)*0.07
+          my.current += (myT.current - my.current)*0.07
+          const isSmall = window.matchMedia('(max-width:820px),(max-aspect-ratio:1/1)').matches
+          if (!isSmall && floatRef.current) {
+            const bob = Math.sin(dt*2*Math.PI/4.2)
+            const d = parseFloat(floatRef.current.dataset.d || '4')
+            floatRef.current.style.transform = `translate3d(${mx.current*1.5*d}px,${bob*-5 - my.current*d}px,0) rotateY(${mx.current*3}deg) rotateX(${-my.current*3}deg)`
+          }
+          // Giant name shifts slightly (shallower depth, smaller multiplier).
+          const giant = el.querySelector<HTMLElement>('.giant')
+          if (!isSmall && giant) {
+            giant.style.setProperty('--gx', `calc(50% + ${mx.current*2}px)`)
+            giant.style.setProperty('--gy', `calc(12% + ${my.current*2}px)`)
+          } else if (giant) {
+            giant.style.removeProperty('--gx'); giant.style.removeProperty('--gy')
+          }
+          if (shadowRef.current && !isSmall) {
+            const bob = Math.sin(dt*2*Math.PI/4.2)
+            shadowRef.current.style.transform = `translate(-50%,-50%) scale(${1 + bob*0.04},1)`
+          }
+          // Generic .px parallax: elements with data-d shift by d*pointer.
+          // Use the CSS `translate` property (additive) so we don't clobber
+          // any existing transform: translate(-50%,-50%) centering on `.c` /
+          // `.sel` / `.hero` etc.
+          if (!isSmall) {
+            el.querySelectorAll<HTMLElement>('.px').forEach(n => {
+              const d = parseFloat(n.dataset.d || '0')
+              if (!d) return
+              // Elements that manage their own transform are skipped.
+              if (n === floatRef.current) return
+              if (n === shadowRef.current) return
+              if (n.classList.contains('giant')) return
+              n.style.translate = `${mx.current*d*0.6}px ${my.current*d*0.6}px`
+            })
+          } else {
+            el.querySelectorAll<HTMLElement>('.px').forEach(n => { n.style.translate = '' })
+          }
+          rafId.current = requestAnimationFrame(tick)
+        }
+        rafId.current = requestAnimationFrame(tick)
+      }, 1700)
+    }
+    // Wait for fonts.load + one hero image decode, up to 2.5s.
+    const t = setTimeout(start, 2500)
+    const failsafe = setTimeout(() => { if (!started) { cancelIntro.current = true; el.classList.remove('pre'); started = true } }, 4000)
+    Promise.all([
+      (document as any).fonts?.ready || Promise.resolve(),
+      new Promise<void>(res => {
+        const img = new Image()
+        img.onload = () => res(); img.onerror = () => res()
+        img.src = hf(shoes[5].src, 1600)
+      }),
+    ]).then(() => { clearTimeout(t); clearTimeout(failsafe); start() })
+    return () => {
+      clearTimeout(t); clearTimeout(failsafe); stopAuto(); started = true; cancelIntro.current = true
+      if (rafId.current !== -1) { cancelAnimationFrame(rafId.current); rafId.current = -1 }
+      document.documentElement.classList.remove('aero-lock')
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  /* Pointer parallax targets */
+  const onMove = (e: React.PointerEvent) => {
+    if (small) return
+    if (e.pointerType !== 'mouse') return
+    mxT.current = e.clientX/window.innerWidth*2 - 1
+    myT.current = e.clientY/window.innerHeight*2 - 1
+    stopAuto()
+  }
+  const onLeave = () => { mxT.current = 0; myT.current = 0 }
+
+  let sx: number|null = null, sy: number|null = null
+  const onDown = (e: React.PointerEvent) => { if (e.pointerType !== 'mouse') { sx = e.clientX; sy = e.clientY } }
+  const onUp = (e: React.PointerEvent) => {
+    if (sx === null || sy === null) return
+    const dx = e.clientX - sx, dy = e.clientY - sy
+    sx = null; sy = null
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { stopAuto(); requestStep(dx < 0 ? 1 : -1) }
+  }
+
+  /* Wheel impulse */
+  useEffect(() => {
+    const el = rootRef.current; if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      if (small) return
+      e.preventDefault()
+      stopAuto()
+      let a = Math.max(Math.abs(e.deltaY), Math.abs(e.deltaX || 0))
+      if (e.deltaMode === 1) a *= 33
+      if (e.deltaMode === 2) a *= window.innerHeight
+      const dir = (e.deltaY || e.deltaX || 0) >= 0 ? 1 : -1
+      const now = performance.now()
+      // Reset history on gap > 180ms or direction flip.
+      const last = wheelHist.current[wheelHist.current.length-1]
+      if (!last || now - last.t > 180 || (last.a > 0 && dir !== (last as any)._dir)) wheelHist.current = []
+      wheelHist.current.push({ t: now, a })
+      ;(wheelHist.current[wheelHist.current.length-1] as any)._dir = dir
+      // Re-arm when falling below 97% of previous.
+      if (wheelHist.current.length >= 2) {
+        const prev = wheelHist.current[wheelHist.current.length-2].a
+        if (a < prev * 0.97) wheelArmed.current = true
+      }
+      const avg = wheelHist.current.slice(-4).reduce((s,x)=>s+x.a,0)/Math.min(4, wheelHist.current.length)
+      const impulse = wheelArmed.current && (wheelHist.current.length === 1 || a >= avg*1.35 + 2)
+      const sustained = wheelHist.current.length >= 3 && a >= avg*0.98 && a >= 8 && (now - lastStepAt.current) >= 1200
+      if (impulse || sustained) {
+        wheelArmed.current = false
+        requestStep(dir as 1|-1)
+      }
+    }
+    el.addEventListener('wheel', onWheel, { passive:false })
+    return () => el.removeEventListener('wheel', onWheel as any)
+  }, [requestStep, small, stopAuto])
+
+  /* Keys */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') { stopAuto(); requestStep(1) }
+      else if (e.key === 'ArrowLeft') { stopAuto(); requestStep(-1) }
+      else if (e.key.toUpperCase() === 'B') addToBag(shoe)
+      else if (e.key.toUpperCase() === 'Y' && shoe) S.toggleWish(shoe.id)
+      else if (e.key.toUpperCase() === 'X' && shoe) S.openProduct(shoe)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shoe])
+
+  /* Fly-to-bag */
+  const addToBag = (p: any) => {
+    if (!p) return
+    stopAuto()
+    if (hasCatalogue) {
+      const st = p.stock === undefined ? 'in' : p.stock <= 0 ? 'out' : p.stock <= 5 ? 'low' : 'in'
+      if (st === 'out') { S.flash?.('Sorry, this colourway is sold out'); return }
+      if (p.sizes?.length || p.colors?.length) { S.openProduct(p); return }
+      S.addToCart(p, 1)
+    }
+    // Flyer from shoeWrap to B key.
+    const wrap = rootRef.current?.querySelector<HTMLElement>('.shoeWrap')
+    const keyBtn = keyBRef.current
+    if (wrap && keyBtn && p) {
+      const src = hasCatalogue ? (p.images?.[0] || p.image_url) : hf(p.src, 1600)
+      const s = wrap.getBoundingClientRect(), k = keyBtn.getBoundingClientRect()
+      const fl = document.createElement('div')
+      fl.className = 'flyer'
+      fl.style.width = s.width + 'px'; fl.style.height = s.height + 'px'
+      const bw = p.bbox[2]-p.bbox[0], bh = p.bbox[3]-p.bbox[1]
+      const fit = document.createElement('div'); fit.style.position='absolute'; fit.style.inset='0'; fit.style.overflow='hidden'
+      const imgEl = document.createElement('img'); imgEl.src = src
+      Object.assign(imgEl.style, { position:'absolute', width:`${100/bw}%`, height:`${100/bh}%`, left:`${-p.bbox[0]/bw*100}%`, top:`${-p.bbox[1]/bh*100}%`, objectFit:'cover' })
+      fit.appendChild(imgEl); fl.appendChild(fit); document.body.appendChild(fl)
+      const x0 = s.left, y0 = s.top, x1 = k.left + k.width/2 - s.width/2, y1 = k.top + k.height/2 - s.height/2
+      const cx = (x0+x1)/2 + (x1-x0)*0.1, cy = Math.min(y0,y1) - 160
+      const kf: Keyframe[] = []
+      for (let i=0;i<=16;i++){const t=i/16,mt=1-t;const x=mt*mt*x0+2*mt*t*cx+t*t*x1,y=mt*mt*y0+2*mt*t*cy+t*t*y1;kf.push({transform:`translate(${x}px,${y}px) scale(${1-.9*t}) rotate(${-18*t}deg)`,opacity:t>.92?0:1})}
+      const anim = fl.animate(kf, { duration:950, easing:'cubic-bezier(.45,0,.35,1)', fill:'forwards' })
+      anim.onfinish = () => {
+        fl.remove()
+        setCartCount(n => {
+          const next = n + 1
+          if (badgeRef.current) {
+            badgeRef.current.textContent = String(next)
+            badgeRef.current.animate([{ transform:'scale(0)' },{ transform:'scale(1.35)' },{ transform:'scale(1)' }], { duration:480, easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards' })
+          }
+          return next
+        })
+        keyBtn.animate([{ transform:'scale(1)' },{ transform:'scale(1.28,.8)' },{ transform:'scale(.9,1.1)' },{ transform:'scale(1)' }], { duration:520, easing:'ease-out' })
+        // Count up subtotal to ship-free.
+        const startV = subtotal, endV = Math.min(150, subtotal + 18)
+        const t0 = performance.now()
+        const ease = (x:number) => 1 - Math.pow(1-x, 3)
+        const tickUp = (now:number) => {
+          const p = Math.min(1, (now-t0)/900)
+          const v = Math.round(startV + (endV-startV)*ease(p))
+          setSubtotal(v)
+          if (amtRef.current) amtRef.current.textContent = `$${v}`
+          if (fillRef.current) fillRef.current.style.setProperty('--p', `${(v/150)*100}%`)
+          if (v >= 150 && freeLabelRef.current) freeLabelRef.current.textContent = 'you ship free'
+          if (p < 1) requestAnimationFrame(tickUp)
+        }
+        requestAnimationFrame(tickUp)
+      }
+    }
+  }
+
+  const priceText = hasCatalogue && shoe ? S.m(shoe.price) : '$140'
+  const barPct = (subtotal/150)*100
+
+  return (
+    <div id="top" ref={rootRef} className={`pm-aero relative min-h-screen ${AERO_SKIN.root}`} onPointerMove={onMove} onPointerLeave={onLeave} onPointerDown={onDown} onPointerUp={onUp}>
+      <style>{PM_BASE_CSS + AERO_CSS}</style>
+      <div className="au" />
+      <span ref={measurerRef} aria-hidden style={{ position:'absolute', visibility:'hidden', whiteSpace:'nowrap', fontWeight:900, letterSpacing:'-.05em', top:0, left:0 }} />
+
+      <main className="stage au pre" style={{ height:'100vh' }}>
+        {/* Account */}
+        <div className="acct tl px" data-d={8}>
+          <AeroHex size={70}>
+            <span className="av">
+              <span className="fit pad">{hasCatalogue && shoe
+                ? <Img src={shoe.src && !String(shoe.src).startsWith('http') ? shoe.image_url : (shoe.images?.[0] || shoe.image_url || hf(shoe.src, 420))} className="w-full h-full object-cover" alt="" />
+                : <FitCrop shoe={shoe} widthHint={420} style={{ borderRadius:'50%' }} className="" />}
+              </span>
+            </span>
+          </AeroHex>
+          <div>
+            <div className="lbl">Member points</div>
+            <div className="num">2,230</div>
+          </div>
+          <span className="gold">{c.memberLabel || 'GOLD'}</span>
+        </div>
+
+        {/* Product panel */}
+        <aside className="prod tr px" data-d={8}>
+          <div className="cat">{c.modelLabel || 'SNEAKERS'}</div>
+          <div className="plist">
+            <div className="row head">
+              <AeroHex size={64}><b ref={numRef}>{String(shoe?.id || idx+1).padStart(2,'0')}</b></AeroHex>
+              <div>
+                <div className="t mslide" ref={nameRef}>{shoe?.model || ''}</div>
+                <div className="s mslide" ref={colRef}>{hasCatalogue ? (shoe?.category||'RUNNING') : 'RUNNING'} · {shoe?.colourway || ''}</div>
+              </div>
+            </div>
+            {(c.specs as any[] || []).slice(0,3).map((f:any,i:number) => {
+              const icons = [
+                <g key="cushion"><path d="M7 18h10a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.1 9.1 4.5 4.5 0 0 0 7 18z" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"/></g>,
+                <g key="upper">{Array.from({length:13}).map((_,k)=>{const cx=6+(k%3)*3;const cy=6+Math.floor(k/3)*3;if(k>=12)return null;return<circle key={k} cx={cx} cy={cy} r="1.2" fill="currentColor"/>})}</g>,
+                <g key="eco"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z" fill="currentColor"/><path d="M5 19l8-8" stroke="#fff" strokeWidth="1.5" fill="none"/></g>,
+              ]
+              return (
+                <div key={i} className="row f">
+                  <AeroHex size={58}><svg className="ico" viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round">{icons[i]}</svg></AeroHex>
+                  <div>
+                    <div className="t">{f.title}</div>
+                    <div className="s">{f.label}</div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </aside>
+
+        {/* Hero row — giant name, shadow and shoe layer absolutely inside this box on all layouts */}
+        <div className="hero c" style={{ ['--x' as any]: 700, ['--y' as any]: 420 }} aria-hidden>
+          {/* Giant name */}
+          <div ref={giantRef} className="giant px" aria-label={c.headerLabel} data-d={14} style={{ ['--gk' as any]: gk, ['--x' as any]:700, ['--y' as any]:372 }} />
+          {/* Shadow */}
+          <div ref={shadowRef} className="shadow" style={{ ['--x' as any]:700, ['--y' as any]:556 }} />
+          {/* Shoe wrap */}
+          <div className="shoeWrap" data-d={14} style={{ ['--x' as any]:695, ['--y' as any]:362 }}>
+            <div ref={floatRef} className="shoeFloat">
+              {shoes.map((s, i) => {
+                const isCurrent = i === idx
+                const isExit = animatingShoe && animatingShoe.i === i
+                const slotStyle: React.CSSProperties = { opacity: isCurrent ? 1 : 0 }
+                if (!isCurrent && !isExit) slotStyle.display = 'none'
+                const ar = ars[i]
+                const inner: React.CSSProperties = ar >= boxAr
+                  ? { position:'absolute', inset:'auto 0 0 0', width:'100%', height:`${boxAr/ar*100}%`, overflow:'hidden' }
+                  : { position:'absolute', left:'50%', top:'50%', transform:'translate(-50%,-50%)', height:'100%', width:`${ar/boxAr*100}%`, overflow:'hidden' }
+                return (
+                  <div key={s.id} ref={el => { shoeSlotsRef.current[i] = el }} className="shoe" style={slotStyle}>
+                    <div style={{ position:'absolute', inset:0 }}>
+                      <div style={inner}>
+                        {hasCatalogue
+                          ? <img src={s.images?.[0] || s.image_url || s.src} alt={s.model} style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'contain' }} />
+                          : <FitCrop shoe={s} />}
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Selector */}
+        <div className="sel c px" data-d={5} onMouseEnter={stopAuto}>
+          <button type="button" className="arrow" onClick={() => { stopAuto(); requestStep(-1) }} aria-label="Previous">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div className="rail" ref={railRef}>
+            <div className="track" ref={trackRef}>
+              <div className="pill" ref={pillRef}>
+                <span className="glyph"><i /></span>
+                <span className="lab">Select</span>
+              </div>
+              {shoes.map((s, i) => {
+                const ar = ars[i]
+                const miniStyle: React.CSSProperties = ar >= 1
+                  ? { position:'relative', width:'100%', paddingTop:'100%' }
+                  : { position:'relative', width:'100%', paddingTop:`${100/ar}%` }
+                return (
+                  <button key={s.id} type="button" className={`th ${i === idx ? 'on' : ''}`} onClick={() => {
+                    if (busy.current || i === idx) return
+                    stopAuto(); queuedDir.current = 0
+                    go(i > idx ? 1 : -1)
+                  }} aria-label={s.model}>
+                    <span className="disc">
+                      <span className="mini"><span className="fit" style={miniStyle}>
+                        {hasCatalogue
+                          ? <img src={s.images?.[0] || s.image_url || s.src} alt="" style={{ position:'absolute',inset:0,width:'100%',height:'100%',objectFit:'cover' }}/>
+                          : <FitCrop shoe={s} widthHint={420} />}
+                      </span></span>
+                    </span>
+                    {s.isNew && <span className="dot" />}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <button type="button" className="arrow" onClick={() => { stopAuto(); requestStep(1) }} aria-label="Next">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        {/* Description */}
+        <p className="desc bl px" data-d={6}>{c.heroSubtitle}</p>
+
+        {/* Shipping */}
+        <div className="ship bc px" data-d={6}>
+          <span className="hex cube">
+            <svg className="hx" viewBox="0 0 100 112" style={{ filter:'none' }}><path d={HEX_PATH} fill="#fff" stroke="#fff" strokeWidth="8" strokeLinejoin="round"/></svg>
+            <svg viewBox="0 0 24 24" style={{ width:'56%', height:'56%', position:'absolute', left:'22%', top:'22%' }}><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z" fill="var(--esp)"/><path d="M3.8 7.4L12 12l8.2-4.6M12 12v9.2" stroke="var(--gold)" strokeWidth="1.3" fill="none"/><path d="M8 5.2l8.3 4.6" stroke="#fff" strokeWidth="1.2"/></svg>
+            <span className="nub" />
+          </span>
+          <div className="bar">
+            <div ref={fillRef} className="fill" style={{ ['--p' as any]: `${barPct}%` }} />
+            <span ref={amtRef} className="amt">${subtotal} / <em>${c.priceFull || '150'}</em></span>
+          </div>
+          <span className="free">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M2 6h11v9H2zM13 9h4l3 3v3h-7"/><circle cx="6" cy="17" r="1.8" fill="#fff"/><circle cx="16.5" cy="17" r="1.8" fill="#fff"/></svg>
+            <span ref={freeLabelRef}>{c.shipLabel || 'free shipping'}</span>
+          </span>
+        </div>
+
+        {/* Actions */}
+        <div className="acts">
+          <button type="button" className="act a-size bl px" data-d={6} onClick={() => shoe && S.openProduct(shoe)}><span className="key">{(c.sizeKey||'X').toUpperCase().charAt(0)}</span>Size guide</button>
+          <button type="button" className="act a-wish bc px" data-d={6} onClick={() => shoe && S.toggleWish(shoe.id)}><span className="key">{(c.wishKey||'Y').toUpperCase().charAt(0)}</span>Wishlist</button>
+          <button type="button" className="act a-bag br px" data-d={6} onClick={() => addToBag(shoe)}>
+            <span ref={keyBRef} className="key">
+              {(c.bagKey||'B').toUpperCase().charAt(0)}
+              <span ref={badgeRef} className="badge" style={{ transform: (hasCatalogue ? S.cartCount : cartCount) > 0 ? 'scale(1)' : 'scale(0)' }}>{hasCatalogue ? (S.cartCount || 0) : (cartCount || 0)}</span>
+            </span>
+            Add to bag&nbsp;&nbsp;{priceText}
+          </button>
+        </div>
+      </main>
+
+      <div className="below px-4 md:px-8 py-16">
+        <div className="max-w-[1280px] mx-auto">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.24em]" style={{ color:'var(--burnt)' }}>{c.collectionSubtitle}</div>
+              <h2 className="mt-2 font-black text-[clamp(32px,4.4vw,56px)] leading-none tracking-[-0.04em]" style={{ fontFamily:'\'SG\',system-ui,sans-serif' }}>{c.collectionTitle}</h2>
+            </div>
+            {c.showSearch && <SearchBox S={S} className="w-full sm:w-72" inputClass={`h-11 px-5 ${AERO_SKIN.input}`} icon="w-4 h-4" />}
+          </div>
+          <div className="flex gap-2 overflow-x-auto pm-sb pb-2 mb-8">
+            {S.chips.map((b: string) => (
+              <button key={b} type="button" onClick={() => S.setActive(b)} data-active={S.active === b} className={`shrink-0 h-10 px-5 text-[12px] font-bold rounded-full border transition ${S.active === b ? 'bg-[var(--esp)] text-[var(--gold)] border-[var(--esp)]' : 'border-white/60 bg-white/40 text-[var(--ink)] hover:bg-white'}`}>{b}</button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            {S.filtered.map((p: any) => {
+              const pct = discountPct(p); const st = stockState(p)
+              return (
+                <article key={p.id} className="group bg-white/80 backdrop-blur rounded-[24px] p-3 transition hover:-translate-y-1 hover:shadow-xl">
+                  <div className="relative aspect-square rounded-[18px] overflow-hidden bg-[var(--disc)]">
+                    <button type="button" onClick={() => S.openProduct(p)} className="absolute inset-0 w-full h-full"><Img src={p.images?.[0] || p.image_url} alt={p.name} className={`w-full h-full object-cover transition duration-700 group-hover:scale-[1.05] ${st==='out'?'opacity-50 grayscale':''}`} /></button>
+                    {pct > 0 && <span className="absolute top-2.5 left-2.5 h-6 px-2.5 inline-flex items-center rounded-full bg-[var(--burnt)] text-white text-[10px] font-extrabold">−{pct}%</span>}
+                    <button type="button" onClick={() => S.toggleWish(p.id)} className={`absolute top-2.5 right-2.5 w-9 h-9 grid place-items-center rounded-full bg-white/80 transition ${S.isWished(p.id)?'text-[var(--burnt)]':'text-[var(--esp)]'}`}><Ic.heart c="w-4 h-4" fill={S.isWished(p.id)} /></button>
+                    {st==='out'
+                      ? <span className="absolute inset-x-3 bottom-3 h-9 grid place-items-center rounded-full bg-white/90 text-[11px] font-bold text-[var(--esp)]">Sold out</span>
+                      : <button type="button" onClick={() => S.quickAdd(p)} className="absolute bottom-3 right-3 w-10 h-10 grid place-items-center rounded-full bg-[var(--esp)] text-[var(--gold)] hover:bg-[var(--burnt)] hover:text-white transition"><Ic.plus c="w-4 h-4" /></button>}
+                  </div>
+                  <button type="button" onClick={() => S.openProduct(p)} className="block w-full text-left mt-3 px-1">
+                    <div className="text-[13px] font-bold truncate">{p.name}</div>
+                    <div className="mt-0.5 flex items-baseline gap-2"><PriceLine p={p} S={S} big="text-[14.5px]" strike="text-[11px] opacity-50" /></div>
+                  </button>
+                </article>
+              )
+            })}
+          </div>
+        </div>
+        <footer className="max-w-[1280px] mx-auto mt-20 pt-8 border-t" style={{ borderColor:'color-mix(in srgb,var(--ink) 15%,transparent)' }}>
+          <div className="grid md:grid-cols-[1.4fr_1fr] gap-8 items-end">
+            <div>
+              <div className="font-black text-[22px] tracking-tight" style={{ fontFamily:'\'SG\',system-ui,sans-serif' }}>{c.headerLabel}</div>
+              <p className="mt-3 max-w-md text-[13px] leading-[1.7] opacity-70">{c.footerAbout}</p>
+            </div>
+            <div className="text-[12px] opacity-60 space-y-1 md:text-right">
+              {c.instagram && <div>IG <b style={{ color:'var(--burnt)' }}>{c.instagram}</b></div>}
+              {c.address && <div>{c.address}</div>}
+              <div>© {S.profile?.business_name || c.headerLabel}</div>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <Overlays S={S} skin={AERO_SKIN} layout="sheet" />
+    </div>
+  )
+}
+
+
 const THEME_VIEWS: Record<string, (p: { S: any }) => any> = {
   'spike-premium': SpikePremiumTheme,
   'shoe-app-premium': ShoeAppPremiumTheme,
@@ -2396,6 +3961,9 @@ const THEME_VIEWS: Record<string, (p: { S: any }) => any> = {
   'atelier-bloom': AtelierBloomTheme,
   'mono-market': MonoMarketTheme,
   'noir-gilt': NoirGiltTheme,
+  'kicks-3d': Kicks3dTheme,
+  'vert-slide': VertSlideTheme,
+  'aero-drift': AeroDriftTheme,
 }
 
 function ThemeHost({ View, themeId, ...rest }: any) {

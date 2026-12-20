@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DukaanWhats brand palette -->
+    <color name="dw_black">#0A0A0A</color>
+    <color name="dw_lime">#E8FF86</color>
+    <color name="dw_paper">#F8F7F5</color>
+
+    <!-- Adaptive-icon background -->
+    <color name="ic_launcher_background">@color/dw_black</color>
+
+    <!-- App theme colors (AppCompat) -->
+    <color name="colorPrimary">@color/dw_black</color>
+    <color name="colorPrimaryDark">@color/dw_black</color>
+    <color name="colorAccent">@color/dw_lime</color>
+    <color name="colorControlHighlight">#20E8FF86</color>
+</resources>
